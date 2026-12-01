@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | Shop</title>
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="./src/css/shop.css">
+</head>
+
+<body data-page="shop">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span aria-current="page">Shop</span>
+    </nav>
+
+    <div class="shop-head">
+      <div>
+        <h1 id="shop-title">All products</h1>
+        <p class="muted" id="result-count"></p>
+      </div>
+      <label for="sort-select" class="sr-only">Sort products</label>
+      <select id="sort-select" class="select">
+        <option value="default">Sort by: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Highest Rated</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="filters" aria-label="Filters">
+        <div class="filters-head">
+          <h2>Filters</h2>
+          <button type="button" class="link-btn" id="clear-filters">Clear all</button>
+        </div>
+
+        <fieldset class="filter-group">
+          <legend>Category</legend>
+          <div class="check-list" id="category-filters"></div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Max price: <span class="text-primary" id="price-value"></span></legend>
+          <div class="check-list">
+            <input type="range" id="price-range" class="range" min="0" step="100" aria-label="Maximum price">
+            <div class="range-labels"><span>₱0</span><span id="price-max-label"></span></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Rating</legend>
+          <div class="check-list">
+            <label class="check"><input type="radio" name="rating" value="0" checked> All ratings</label>
+            <label class="check"><input type="radio" name="rating" value="4.7"> 4.7 ★ &amp; up</label>
+            <label class="check"><input type="radio" name="rating" value="4.5"> 4.5 ★ &amp; up</label>
+          </div>
+        </fieldset>
+      </aside>
+
+      <section aria-label="Product listing">
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="./src/js/shop.js"></script>
+</body>
+
+</html>

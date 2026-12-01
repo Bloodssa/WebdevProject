@@ -1,133 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Product Detail</title>
+  <title>Trendora | Product</title>
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="./src/css/product.css">
 </head>
-<body>
 
-  <header>
-    <div>
-      <a href="#">Logo</a>
-      <nav>
-        <a href="#">Home</a>
-        <a href="#">Shop</a>
-        <a href="#">Deals</a>
-        <a href="#">Contact</a>
-      </nav>
-      <form>
-        <input type="search" placeholder="Search products" aria-label="Search products">
-      </form>
-      <button type="button">Cart 0</button>
-    </div>
-  </header>
+<body data-page="shop">
+  <header id="site-header" class="site-header"></header>
 
-  <main>
-    <nav aria-label="Breadcrumb">
-      <a href="#">Home</a> / <a href="#">Shop</a> / <span>Product name</span>
-    </nav>
+  <main class="container" id="product-root"></main>
 
-    <section>
-      <div>
-        <div>Main image</div>
-        <div>
-          <button type="button">Img</button>
-          <button type="button">Img</button>
-          <button type="button">Img</button>
-          <button type="button">Img</button>
-        </div>
-      </div>
-
-      <div>
-        <h1>Product name</h1>
-        <p>Rating and review count</p>
-        <p>Price</p>
-
-        <div>
-          <p>Product summary line 1</p>
-          <p>Product summary line 2</p>
-          <p>Product summary line 3</p>
-        </div>
-
-        <fieldset>
-          <legend>Size</legend>
-          <button type="button">S</button>
-          <button type="button" aria-pressed="true">M</button>
-          <button type="button">L</button>
-          <button type="button">XL</button>
-        </fieldset>
-
-        <fieldset>
-          <legend>Color</legend>
-          <input type="radio" name="color" value="color-1" aria-label="Color 1">
-          <input type="radio" name="color" value="color-2" aria-label="Color 2">
-          <input type="radio" name="color" value="color-3" aria-label="Color 3">
-        </fieldset>
-
-        <div>
-          <label for="quantity">Quantity</label>
-          <div>
-            <button type="button" aria-label="Decrease quantity">-</button>
-            <input type="number" id="quantity" name="quantity" value="1" min="1" readonly>
-            <button type="button" aria-label="Increase quantity">+</button>
-          </div>
-        </div>
-
-        <div>
-          <button type="button">Add to cart</button>
-          <button type="button">Wishlist</button>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div role="tablist">
-        <button type="button" role="tab" aria-selected="true">Description</button>
-        <button type="button" role="tab" aria-selected="false">Details</button>
-        <button type="button" role="tab" aria-selected="false">Reviews</button>
-      </div>
-      <div role="tabpanel">
-        <p>Description line 1</p>
-        <p>Description line 2</p>
-        <p>Description line 3</p>
-        <p>Description line 4</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>You may also like</h2>
-      <div>
-        <article>
-          <div>Image</div>
-          <h3>Product name</h3>
-          <p>Price</p>
-        </article>
-
-        <article>
-          <div>Image</div>
-          <h3>Product name</h3>
-          <p>Price</p>
-        </article>
-
-        <article>
-          <div>Image</div>
-          <h3>Product name</h3>
-          <p>Price</p>
-        </article>
-
-        <article>
-          <div>Image</div>
-          <h3>Product name</h3>
-          <p>Price</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>Footer: links, contact, socials</p>
-  </footer>
-
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="./src/js/product.js"></script>
 </body>
+
 </html>
