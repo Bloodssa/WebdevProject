@@ -1,76 +1,64 @@
 import "./layout.js";
 import { products } from "./mocks/products.js";
-import { productCard, icon, categoryIcon } from "./utils.js";
+import { features, promos, brands, categoryImages, popularCategory } from "./mocks/homepage.js";
+import { mount } from "./utils.js";
+import { routes } from "./routes.js";
+import SectionHeader from "./components/SectionHeader.js";
+import CategoryCard from "./components/CategoryCard.js";
+import ProductGrid from "./components/ProductGrid.js";
+import BrandCard from "./components/BrandCard.js";
+import FilterTabs from "./components/FilterTabs.js";
+import PromoCard from "./components/PromoCard.js";
+import FeatureCard from "./components/FeatureCard.js";
 
-// Feature strip
-const features = [
-  { icon: "truck", title: "Fast delivery", text: "Quick and reliable shipping to your door" },
-  { icon: "headset", title: "24/7 support", text: "Help whenever you need it" },
-  { icon: "tag", title: "Great deals", text: "Unbeatable prices on top products" },
-  { icon: "shield", title: "Quality products", text: "100% genuine, high-standard items" },
-];
+// map categories into objects to directly pass to the components
+const categoryNames = [...new Set(products.map((p) => p.category))];
+const categories = categoryNames.map((name) => ({
+  name,
+  count: products.filter((p) => p.category === name).length,
+  image: categoryImages[name]
+}));
 
-document.getElementById("features").innerHTML = features
-  .map(
-    (f) => `
-    <div class="feature">
-      <span class="feature-icon">${icon(f.icon, 20)}</span>
-      <div>
-        <h3>${f.title}</h3>
-        <p>${f.text}</p>
-      </div>
-    </div>`
-  )
-  .join("");
+const byRating = (list) => [...list].sort((a, b) => b.rating - a.rating);
+const newest = [...products].sort((a, b) => b.id - a.id);
 
-// Categories
-const categories = [...new Set(products.map((p) => p.category))];
+const recommended = byRating(products).slice(0, 4);
+const popular = byRating(products.filter((p) => p.category === popularCategory)).slice(0, 4);
+const getNewArrivals = (category) =>
+  (category === "All" ? newest : newest.filter((p) => p.category === category)).slice(0, 8);
 
-document.getElementById("category-grid").innerHTML = categories
-  .map((c) => {
-    const count = products.filter((p) => p.category === c).length;
-    return `
-      <a class="category-card" href="./shop.html?category=${encodeURIComponent(c)}">
-        <span class="category-icon">${categoryIcon(c)}</span>
-        <span class="category-name">${c}</span>
-        <span class="category-count">${count} items</span>
-      </a>`;
-  })
-  .join("");
+// ---- Render: each section writes once into its own placeholder ----------
+// The header, footer and page shell are never touched.
+mount("category-head", SectionHeader({ title: "Explore our categories", subtitle: "Browse by what you need", link: { href: routes.shop(), label: "View all" } }));
+mount("category-grid", categories.map(CategoryCard).join(""));
 
-// Promos
-const promos = [
-  {
-    theme: "promo-lavender",
-    title: "Daily deals",
-    text: "Fresh discounts on gadgets and essentials, updated every day.",
-    href: "./shop.html?sort=price-asc",
-    icon: "tag",
-  },
-  {
-    theme: "promo-mint",
-    title: "Vouchers",
-    text: "Free delivery on orders over ₱1,500. Use them before they expire.",
-    href: "./shop.html",
-    icon: "ticket",
-  },
-];
+mount("recommended-head", SectionHeader({ title: "Recommended for you", subtitle: "Top-rated picks from our customers", link: { href: routes.shop({ sort: "rating" }), label: "View all" } }));
+mount("recommended-grid", ProductGrid(recommended));
 
-document.getElementById("promo-grid").innerHTML = promos
-  .map(
-    (p) => `
-    <a class="promo-card ${p.theme}" href="${p.href}">
-      <div>
-        <h3>${p.title}</h3>
-        <p>${p.text}</p>
-      </div>
-      <span class="promo-icon">${icon(p.icon, 40)}</span>
-    </a>`
-  )
-  .join("");
+mount("brands-head", SectionHeader({ title: "Shop by brand", subtitle: "Find your favorites" }));
+mount("brand-grid", brands.map(BrandCard).join(""));
 
-// Top rated products
-document.getElementById("see-all-top").insertAdjacentHTML("beforeend", icon("arrow", 16));
+mount("arrivals-head", SectionHeader({ title: "New arrivals", subtitle: "Just added to the store", link: { href: routes.shop(), label: "View all" } }));
+mount("arrivals-tabs", FilterTabs(["All", ...categoryNames]));
+mount("arrivals-grid", ProductGrid(getNewArrivals("All")));
 
-const featured = [...products].sort((a, b) => b.rating - a.rating).slice(0, 8);
-document.getElementById("featured-grid").innerHTML = featured.map(productCard).join("");
+mount("promo-grid", promos.map(PromoCard).join(""));
+
+mount("popular-head", SectionHeader({ title: `Popular in ${popularCategory}`, subtitle: "Customer favorites", link: { href: routes.shop({ category: popularCategory }), label: "View all" } }));
+mount("popular-grid", ProductGrid(popular));
+
+mount("why-head", SectionHeader({ title: "Why shop with us?", subtitle: "What you can count on with every order" }));
+mount("features", features.map(FeatureCard).join(""));
+
+// Only the pressed state and the grid's contents change; nothing else re-renders.
+const arrivalsTabs = document.getElementById("arrivals-tabs");
+const arrivalsGrid = document.getElementById("arrivals-grid");
+
+arrivalsTabs?.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-filter]");
+  if (!tab || tab.getAttribute("aria-pressed") === "true") return;
+
+  arrivalsTabs.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+  tab.setAttribute("aria-pressed", "true");
+  arrivalsGrid.innerHTML = ProductGrid(getNewArrivals(tab.dataset.filter));
+});

@@ -1,26 +1,32 @@
 import { addToCart, updateCartCount } from "./cart.js";
 import { flash, icon } from "./utils.js";
+import { routes } from "./routes.js";
 
 const page = document.body.dataset.page;
 
 const links = [
-  { key: "home", href: "./index.html", label: "Home" },
-  { key: "shop", href: "./shop.html", label: "Shop" },
-  { key: "deals", href: "./shop.html?sort=price-asc", label: "Deals" },
+  { key: "home", href: routes.home(), label: "Home" },
+  { key: "shop", href: routes.shop(), label: "Shop" },
+  { key: "deals", href: routes.shop({ sort: "price-asc" }), label: "Deals" },
   { key: "contact", href: "#", label: "Contact" },
 ];
 
-document.getElementById("site-header").innerHTML = `
+// Pages that ship their header/footer as static HTML (e.g. the homepage) are left
+// untouched. Pages with empty placeholders still get them injected as before.
+const header = document.getElementById("site-header");
+const footer = document.getElementById("site-footer");
+
+if (header && !header.hasChildNodes()) header.innerHTML = `
   <div class="container header-inner">
-    <a href="./index.html" class="logo">trendora</a>
+    <a href="${routes.home()}" class="logo">trendora</a>
 
     <nav class="main-nav" aria-label="Main">
       ${links
-        .map((l) => `<a href="${l.href}" class="${l.key === page ? "active" : ""}">${l.label}</a>`)
-        .join("")}
+    .map((l) => `<a href="${l.href}" class="${l.key === page ? "active" : ""}">${l.label}</a>`)
+    .join("")}
     </nav>
 
-    <form class="search" action="./shop.html" role="search">
+    <form class="search" action="${routes.shop()}" role="search">
       ${icon("search", 18)}
       <input type="search" name="q" placeholder="Search products" aria-label="Search products">
     </form>
@@ -31,10 +37,10 @@ document.getElementById("site-header").innerHTML = `
     </a>
   </div>`;
 
-document.getElementById("site-footer").innerHTML = `
+if (footer && !footer.hasChildNodes()) footer.innerHTML = `
   <div class="container footer-inner">
     <div>
-      <a href="./index.html" class="logo">trendora</a>
+      <a href="${routes.home()}" class="logo">trendora</a>
       <p>© ${new Date().getFullYear()} Trendora. All rights reserved.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
@@ -45,6 +51,7 @@ document.getElementById("site-footer").innerHTML = `
     </nav>
   </div>`;
 
+document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 updateCartCount();
 
 // add to cart btns

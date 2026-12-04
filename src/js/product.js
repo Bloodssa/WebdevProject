@@ -1,6 +1,7 @@
 import "./layout.js";
 import { products } from "./mocks/products.js";
-import { formatPrice, renderRating, productCard, flash, icon } from "./utils.js";
+import { formatPrice, renderRating, flash, icon } from "./utils.js";
+import ProductCard from "./components/ProductCard.js";
 import { addToCart } from "./cart.js";
 
 const root = document.getElementById("product-root");
@@ -146,7 +147,7 @@ function renderProduct(p) {
         </div>
         <a href="./shop.html?category=${encodeURIComponent(p.category)}" class="see-all">View more ${icon("arrow", 16)}</a>
       </div>
-      <div class="product-grid">${getRelated(p).map(productCard).join("")}</div>
+      <div class="product-grid">${getRelated(p).map(ProductCard).join("")}</div>
     </section>`;
 
   wireEvents(p);

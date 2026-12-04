@@ -36,35 +36,16 @@ const CATEGORY_ICONS = {
 };
 export const categoryIcon = (category, size = 28) => icon(CATEGORY_ICONS[category] || "tag", size);
 
-// PROD CARD
-export function productCard(p) {
-  const badge = p.rating >= 4.8 ? `<span class="card-badge">Top rated</span>` : "";
-  const stock =
-    p.stock <= 15
-      ? `<span class="stock low">Only ${p.stock} left</span>`
-      : `<span class="stock">In stock</span>`;
+// RENDER TARGET
+// Writes html into a container once. Re-running a section's render is a no-op,
+// so nothing is ever duplicated and the surrounding layout is never replaced.
+export function mount(target, html) {
+  const el = typeof target === "string" ? document.getElementById(target) : target;
+  if (!el || el.dataset.mounted) return el;
+  el.innerHTML = html;
+  el.dataset.mounted = "true";
 
-  return `
-    <article class="card">
-      <a href="./product.html?id=${p.id}" class="card-link">
-        <div class="card-media">
-          ${badge}
-          <img src="${p.image}" alt="${p.name}" loading="lazy">
-        </div>
-        <div class="card-body">
-          <span class="chip">${p.category}</span>
-          <h3 class="card-title">${p.name}</h3>
-          ${renderRating(p.rating)}
-          <p class="card-price">${formatPrice(p.price)}</p>
-          ${stock}
-        </div>
-      </a>
-      <div class="card-footer">
-        <button type="button" class="btn btn-soft btn-sm btn-block" data-add-to-cart="${p.id}">
-          Add to cart
-        </button>
-      </div>
-    </article>`;
+  return el;
 }
 
 // BTN FEED BACK

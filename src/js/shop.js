@@ -1,6 +1,6 @@
 import "./layout.js";
 import { products } from "./mocks/products.js";
-import { productCard } from "./utils.js";
+import ProductCard from "./components/ProductCard.js";
 
 // FN TO GET THE ID
 const $ = (id) => document.getElementById(id);
@@ -101,7 +101,7 @@ function render() {
   els.count.textContent = `${list.length} ${list.length === 1 ? "result" : "results"}`;
 
   els.grid.innerHTML = list.length
-    ? list.map(productCard).join("")
+    ? list.map(ProductCard).join("")
     : `<div class="empty-state">
          <h3>No products found</h3>
          <p class="muted">Try adjusting your filters or search term.</p>
