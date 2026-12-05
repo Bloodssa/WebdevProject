@@ -164,7 +164,7 @@ export function getCartWithDetails(now = new Date()) {
       const variant = resolveVariant(product, entry.variantId, entry.attributes);
       const availableStock = getAvailableStock(product, variant?.id || entry.variantId);
       const pricing = getProductPricing(product, now);
-      const qty = availableStock > 0 ? Math.min(Math.max(1, entry.qty), availableStock) : 0;
+      const qty = Math.max(1, Number(entry.qty) || 1);
 
       return {
         key: entry.key,

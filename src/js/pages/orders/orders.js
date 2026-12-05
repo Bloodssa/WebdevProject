@@ -1,4 +1,5 @@
 import "../../utils/layout.js";
+import { requireCustomer } from "../../services/authService.js";
 import { getOrders } from "../../services/orderService.js";
 import { mount } from "../../utils/utils.js";
 import { routes } from "../../utils/routes.js";
@@ -46,16 +47,19 @@ function renderOrders() {
        </div>`;
 }
 
-mount("orders-filter-tabs", FilterTabs(STATUS_FILTERS));
+const session = requireCustomer();
+if (session) {
+  mount("orders-filter-tabs", FilterTabs(STATUS_FILTERS));
 
-tabsEl?.addEventListener("click", (e) => {
-  const tab = e.target.closest("[data-filter]");
-  if (!tab || tab.getAttribute("aria-pressed") === "true") return;
+  tabsEl?.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-filter]");
+    if (!tab || tab.getAttribute("aria-pressed") === "true") return;
 
-  tabsEl.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-  tab.setAttribute("aria-pressed", "true");
-  activeFilter = tab.dataset.filter;
+    tabsEl.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    tab.setAttribute("aria-pressed", "true");
+    activeFilter = tab.dataset.filter;
+    renderOrders();
+  });
+
   renderOrders();
-});
-
-renderOrders();
+}

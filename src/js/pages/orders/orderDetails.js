@@ -1,4 +1,5 @@
 import "../../utils/layout.js";
+import { requireCustomer } from "../../services/authService.js";
 import { formatAddressLine } from "../../services/addressService.js";
 import {
   canCancelOrder,
@@ -164,15 +165,18 @@ function renderOrderDetails() {
     </div>`;
 }
 
-root?.addEventListener("click", (e) => {
-  if (e.target.id !== "cancel-order-btn") return;
-  const order = getOrderById(orderId);
-  if (!order) return;
+const session = requireCustomer();
+if (session) {
+  root?.addEventListener("click", (e) => {
+    if (e.target.id !== "cancel-order-btn") return;
+    const order = getOrderById(orderId);
+    if (!order) return;
 
-  const res = cancelOrder(order._id);
-  if (res.ok) {
-    renderOrderDetails();
-  }
-});
+    const res = cancelOrder(order._id);
+    if (res.ok) {
+      renderOrderDetails();
+    }
+  });
 
-renderOrderDetails();
+  renderOrderDetails();
+}

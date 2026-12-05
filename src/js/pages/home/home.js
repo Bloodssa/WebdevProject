@@ -1,6 +1,8 @@
 import "../../utils/layout.js";
-import { products } from "../../mocks/products.js";
+import { getActiveProducts } from "../../services/productService.js";
 import { features, promos, brands, categoryImages, heroSlides, popularCategory } from "../../mocks/homepage.js";
+
+const products = getActiveProducts();
 import { mount } from "../../utils/utils.js";
 import { routes } from "../../utils/routes.js";
 import SectionHeader from "../../components/common/SectionHeader.js";

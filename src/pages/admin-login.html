@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | Admin Sign In</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+
+<body data-page="admin-login">
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">trendora</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="../../index.html">Back to Store</a>
+      </nav>
+      <a href="./login.html" class="auth-link">Customer Sign In</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-wrap">
+      <section class="auth-card" aria-label="Admin sign in">
+        <div class="auth-card-head">
+          <span class="chip">ADMIN PORTAL</span>
+          <h1>Administrator Sign In</h1>
+          <p class="muted small">Sign in with an administrator account to manage products, inventory, and orders.</p>
+        </div>
+
+        <div class="auth-demo-box is-admin">
+          <strong>Demo Admin Account</strong>
+          <span>Email: <code>admin@trendora.com</code></span>
+          <span>Password: <code>Admin123!</code></span>
+        </div>
+
+        <form id="admin-login-form" class="auth-form" novalidate>
+          <label class="auth-field">
+            <span>Admin email *</span>
+            <input type="email" name="identifier" required placeholder="admin@trendora.com" autocomplete="username">
+          </label>
+          <label class="auth-field">
+            <span>Password *</span>
+            <input type="password" name="password" required placeholder="Enter admin password" autocomplete="current-password">
+          </label>
+
+          <div class="auth-error" id="auth-error" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in to Admin</button>
+        </form>
+
+        <div class="auth-footer-links">
+          <a href="../../index.html">Return to storefront</a>
+          <a href="./login.html">Customer login</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="../js/pages/auth/adminLogin.js"></script>
+</body>
+
+</html>

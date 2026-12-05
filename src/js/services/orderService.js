@@ -1,4 +1,5 @@
 import { getAddressById, validateAddress } from "./addressService.js";
+import { getSession } from "./authService.js";
 import { getSelectedCartItems, removePurchasedItems } from "./cartService.js";
 import {
   calculateCheckoutPricing,
@@ -6,7 +7,11 @@ import {
   getPaymentMethod,
   getShippingMethod,
 } from "./checkoutService.js";
-import { decrementStock, getAvailableStock, getProductById, resolveVariant } from "./productService.js";
+import {
+  deductStockForOrder,
+  restoreStockForOrder,
+  validateStockForItems,
+} from "./inventoryService.js";
 import { readStorage, writeStorage } from "../utils/storage.js";
 import { markVoucherUsed, validateVoucher } from "./voucherService.js";
 
@@ -32,6 +37,17 @@ export const ORDER_STATUS_LABELS = {
   failed: "Failed",
 };
 
+export const ALLOWED_STATUS_TRANSITIONS = {
+  pending: ["confirmed", "processing", "cancelled", "failed"],
+  confirmed: ["processing", "shipped", "cancelled", "failed"],
+  processing: ["shipped", "out_for_delivery", "cancelled", "failed"],
+  shipped: ["out_for_delivery", "delivered", "failed"],
+  out_for_delivery: ["delivered", "failed"],
+  delivered: [],
+  cancelled: [],
+  failed: [],
+};
+
 export function getOrders() {
   const list = readStorage(ORDERS_KEY, []);
   if (!Array.isArray(list)) return [];
@@ -42,7 +58,9 @@ export function getOrderById(idOrNumber) {
   if (!idOrNumber) return null;
   return (
     getOrders().find(
-      (o) => o._id === idOrNumber || o.orderNumber.toLowerCase() === String(idOrNumber).toLowerCase()
+      (o) =>
+        o._id === idOrNumber ||
+        o.orderNumber.toLowerCase() === String(idOrNumber).toLowerCase()
     ) || null
   );
 }
@@ -79,24 +97,9 @@ export function validateOrderPlacement({ addressId, shippingMethod, paymentMetho
     errors.push("Please select a payment method.");
   }
 
-  // Re-verify variant existence and live stock
-  for (const item of selectedItems) {
-    const product = getProductById(item.productId);
-    if (!product) {
-      errors.push(`${item.name} is no longer available.`);
-      continue;
-    }
-    if (item.variantId && Array.isArray(product.variants)) {
-      const variant = resolveVariant(product, item.variantId);
-      if (!variant || variant.id !== item.variantId) {
-        errors.push(`Selected variant for ${item.name} is no longer available.`);
-        continue;
-      }
-    }
-    const available = getAvailableStock(product, item.variantId);
-    if (item.qty > available) {
-      errors.push(`Only ${available} unit(s) of ${item.name} available in stock.`);
-    }
+  const stockCheck = validateStockForItems(selectedItems);
+  if (!stockCheck.valid) {
+    errors.push(...stockCheck.errors);
   }
 
   const pricing = calculateCheckoutPricing(selectedItems, shippingMethod, voucherCode);
@@ -133,7 +136,13 @@ export function placeOrder({ addressId, shippingMethod, paymentMethod, voucherCo
     return { ok: false, errors: validation.errors };
   }
 
+  const deductResult = deductStockForOrder(validation.selectedItems);
+  if (!deductResult.ok) {
+    return { ok: false, errors: deductResult.errors };
+  }
+
   const now = new Date();
+  const session = getSession();
   const existingOrders = readStorage(ORDERS_KEY, []);
   const orderId = `ord_${String(existingOrders.length + 1).padStart(3, "0")}_${now.getTime().toString(36)}`;
   const orderNumber = nextOrderNumber(existingOrders, now);
@@ -143,6 +152,10 @@ export function placeOrder({ addressId, shippingMethod, paymentMethod, voucherCo
     orderNumber,
     createdAt: now.toISOString(),
     status: "pending",
+    stockRestored: false,
+    customerId: session?.userId || null,
+    customerName: session?.fullName || validation.address.recipient,
+    customerEmail: session?.email || "",
     items: validation.selectedItems.map((item) => ({
       productId: item.productId,
       variantId: item.variantId,
@@ -177,6 +190,7 @@ export function placeOrder({ addressId, shippingMethod, paymentMethod, voucherCo
       method: paymentMethod,
       label: getPaymentMethod(paymentMethod).name,
       status: "unpaid",
+      simulated: true,
     },
     voucher: validation.pricing.voucherCode
       ? {
@@ -194,7 +208,6 @@ export function placeOrder({ addressId, shippingMethod, paymentMethod, voucherCo
   };
 
   writeStorage(ORDERS_KEY, [...existingOrders, order]);
-  decrementStock(order.items);
   if (order.voucher?.code) {
     markVoucherUsed(order.voucher.code);
   }
@@ -213,13 +226,51 @@ export function cancelOrder(orderId) {
   const index = list.findIndex((o) => o._id === orderId || o.orderNumber === orderId);
   if (index < 0) return { ok: false, error: "Order not found." };
 
-  if (!canCancelOrder(list[index])) {
+  const current = list[index];
+  if (!canCancelOrder(current)) {
     return { ok: false, error: "This order can no longer be cancelled." };
   }
 
+  let stockRestored = Boolean(current.stockRestored);
+  if (!stockRestored) {
+    const restored = restoreStockForOrder(current);
+    if (restored.ok) stockRestored = true;
+  }
+
   list[index] = {
-    ...list[index],
+    ...current,
     status: "cancelled",
+    stockRestored,
+  };
+  writeStorage(ORDERS_KEY, list);
+  return { ok: true, order: list[index] };
+}
+
+export function updateOrderStatus(orderId, nextStatus) {
+  const list = readStorage(ORDERS_KEY, []);
+  const index = list.findIndex((o) => o._id === orderId || o.orderNumber === orderId);
+  if (index < 0) return { ok: false, error: "Order not found." };
+
+  const current = list[index];
+  if (current.status === nextStatus) {
+    return { ok: true, order: current };
+  }
+
+  const allowed = ALLOWED_STATUS_TRANSITIONS[current.status] || [];
+  if (!allowed.includes(nextStatus)) {
+    return {
+      ok: false,
+      error: `Cannot change status from "${ORDER_STATUS_LABELS[current.status] || current.status}" to "${ORDER_STATUS_LABELS[nextStatus] || nextStatus}".`,
+    };
+  }
+
+  if (nextStatus === "cancelled") {
+    return cancelOrder(orderId);
+  }
+
+  list[index] = {
+    ...current,
+    status: nextStatus,
   };
   writeStorage(ORDERS_KEY, list);
   return { ok: true, order: list[index] };

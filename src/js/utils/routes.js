@@ -14,6 +14,15 @@ const PAGES = {
     orderConfirmation: resolve("../../pages/order-confirmation.html"),
     orderDetails: resolve("../../pages/order-details.html"),
     orders: resolve("../../pages/orders.html"),
+    login: resolve("../../pages/login.html"),
+    register: resolve("../../pages/register.html"),
+    adminLogin: resolve("../../pages/admin-login.html"),
+    adminDashboard: resolve("../../pages/admin-dashboard.html"),
+    adminProducts: resolve("../../pages/admin-products.html"),
+    adminCategories: resolve("../../pages/admin-categories.html"),
+    adminInventory: resolve("../../pages/admin-inventory.html"),
+    adminOrders: resolve("../../pages/admin-orders.html"),
+    adminCustomers: resolve("../../pages/admin-customers.html"),
 };
 
 const withParams = (base, params = {}) => {
@@ -33,4 +42,13 @@ export const routes = {
     orderConfirmation: (id) => withParams(PAGES.orderConfirmation, { id }),
     orderDetails: (id) => withParams(PAGES.orderDetails, { id }),
     orders: () => PAGES.orders.href,
+    login: (params) => (params ? withParams(PAGES.login, params) : PAGES.login.href),
+    register: () => PAGES.register.href,
+    adminLogin: () => PAGES.login.href,
+    adminDashboard: () => PAGES.adminDashboard.href,
+    adminProducts: () => PAGES.adminProducts.href,
+    adminCategories: () => PAGES.adminCategories.href,
+    adminInventory: () => PAGES.adminInventory.href,
+    adminOrders: () => PAGES.adminOrders.href,
+    adminCustomers: () => PAGES.adminCustomers.href,
 };

@@ -1,6 +1,8 @@
 import { products as baseProducts } from "../mocks/products.js";
 import { readStorage, writeStorage } from "../utils/storage.js";
 
+const PRODUCTS_KEY = "trendora_products";
+const CATEGORIES_KEY = "trendora_categories";
 const STOCK_KEY = "trendora_stock";
 
 function getStockOverrides() {
@@ -8,12 +10,51 @@ function getStockOverrides() {
   return data && typeof data === "object" ? data : {};
 }
 
-const stockKey = (productId, variantId) =>
+export const stockKey = (productId, variantId) =>
   variantId ? `${productId}::${variantId}` : String(productId);
 
-export function getProducts() {
+function normalizeProduct(p) {
+  const nowIso = new Date().toISOString();
+  return {
+    ...p,
+    id: Number(p.id),
+    sku: p.sku || `TRD-${String(p.id).padStart(4, "0")}`,
+    status: p.status === "inactive" ? "inactive" : "active",
+    createdAt: p.createdAt || "2026-12-01T00:00:00+08:00",
+    updatedAt: p.updatedAt || nowIso,
+  };
+}
+
+/**
+ * Seeds trendora_products once from mock products without overwriting admin changes.
+ */
+export function ensureProductsInitialized() {
+  const stored = readStorage(PRODUCTS_KEY, null);
+  if (Array.isArray(stored) && stored.length > 0) {
+    return stored.map(normalizeProduct);
+  }
+  const seeded = baseProducts.map(normalizeProduct);
+  writeStorage(PRODUCTS_KEY, seeded);
+  return seeded;
+}
+
+export function ensureCategoriesInitialized() {
+  const stored = readStorage(CATEGORIES_KEY, null);
+  if (Array.isArray(stored) && stored.length > 0) return stored;
+
+  const names = [...new Set(ensureProductsInitialized().map((p) => p.category).filter(Boolean))];
+  const seeded = names.map((name, idx) => ({
+    id: `cat_${idx + 1}`,
+    name,
+    createdAt: "2026-12-01T00:00:00+08:00",
+  }));
+  writeStorage(CATEGORIES_KEY, seeded);
+  return seeded;
+}
+
+export function getProducts({ includeInactive = true } = {}) {
   const overrides = getStockOverrides();
-  return baseProducts.map((p) => {
+  const list = ensureProductsInitialized().map((p) => {
     const productStock =
       typeof overrides[stockKey(p.id)] === "number" ? overrides[stockKey(p.id)] : p.stock;
 
@@ -29,15 +70,21 @@ export function getProducts() {
 
     return {
       ...p,
-      stock: productStock,
+      stock: Math.max(0, Number(productStock) || 0),
       ...(variants ? { variants } : {}),
     };
   });
+
+  return includeInactive ? list : list.filter((p) => p.status !== "inactive");
+}
+
+export function getActiveProducts() {
+  return getProducts({ includeInactive: false });
 }
 
 export function getProductById(id) {
   const numId = Number(id);
-  return getProducts().find((p) => p.id === numId) || null;
+  return getProducts({ includeInactive: true }).find((p) => p.id === numId) || null;
 }
 
 export function resolveVariant(product, variantId = null, attributes = null) {
@@ -61,7 +108,7 @@ export function resolveVariant(product, variantId = null, attributes = null) {
 }
 
 export function getAvailableStock(product, variantId = null) {
-  if (!product) return 0;
+  if (!product || product.status === "inactive") return 0;
   if (Array.isArray(product.variants) && product.variants.length) {
     const variant = resolveVariant(product, variantId);
     return variant ? Math.max(0, Number(variant.stock) || 0) : 0;
@@ -69,27 +116,185 @@ export function getAvailableStock(product, variantId = null) {
   return Math.max(0, Number(product.stock) || 0);
 }
 
-export function decrementStock(orderItems = []) {
-  const overrides = getStockOverrides();
+export function saveProduct(data) {
+  const name = String(data?.name || "").trim();
+  const category = String(data?.category || "").trim();
+  const price = Number(data?.price);
+  const originalPrice = data?.originalPrice ? Number(data.originalPrice) : null;
+  const stock = Number(data?.stock);
 
-  for (const item of orderItems) {
-    const product = getProductById(item.productId);
-    if (!product) continue;
-
-    if (item.variantId && Array.isArray(product.variants)) {
-      const variant = product.variants.find((v) => v.id === item.variantId);
-      if (variant) {
-        overrides[stockKey(product.id, variant.id)] = Math.max(0, variant.stock - item.quantity);
-      }
-      const totalVariantStock = product.variants.reduce((sum, v) => {
-        const s = v.id === item.variantId ? Math.max(0, v.stock - item.quantity) : v.stock;
-        return sum + s;
-      }, 0);
-      overrides[stockKey(product.id)] = totalVariantStock;
-    } else {
-      overrides[stockKey(product.id)] = Math.max(0, product.stock - item.quantity);
-    }
+  if (!name) return { ok: false, error: "Product name is required." };
+  if (!category) return { ok: false, error: "Category is required." };
+  if (!Number.isFinite(price) || price <= 0) {
+    return { ok: false, error: "Price must be greater than zero." };
+  }
+  if (!Number.isFinite(stock) || stock < 0) {
+    return { ok: false, error: "Stock cannot be negative." };
   }
 
+  const list = getProducts({ includeInactive: true });
+  const isEdit = Boolean(data?.id);
+  const id = isEdit ? Number(data.id) : Math.max(0, ...list.map((p) => p.id)) + 1;
+  const existing = isEdit ? list.find((p) => p.id === id) : null;
+
+  if (isEdit && !existing) {
+    return { ok: false, error: "Product to edit was not found." };
+  }
+
+  const sku = String(data?.sku || existing?.sku || `TRD-${String(id).padStart(4, "0")}`).trim();
+  if (list.some((p) => p.id !== id && p.sku?.toLowerCase() === sku.toLowerCase())) {
+    return { ok: false, error: `SKU "${sku}" is already used by another product.` };
+  }
+
+  const defaultImg = new URL("../../assets/images/headphones.png", import.meta.url).href;
+  const image = String(data?.image || existing?.image || defaultImg).trim();
+  const nowIso = new Date().toISOString();
+
+  // Keep promotion synced if originalPrice > price, else preserve or clear
+  let promotion = existing?.promotion || null;
+  if (originalPrice && originalPrice > price) {
+    promotion = {
+      enabled: true,
+      type: promotion?.type || "regular",
+      promoPrice: price,
+      startsAt: promotion?.startsAt || "2026-12-01T00:00:00+08:00",
+      endsAt: promotion?.endsAt || "2026-12-31T23:59:59+08:00",
+    };
+  }
+
+  const record = {
+    ...(existing || {}),
+    id,
+    sku,
+    name,
+    brand: String(data?.brand || existing?.brand || "").trim(),
+    category,
+    description: String(data?.description || "").trim(),
+    price: originalPrice && originalPrice > price ? originalPrice : price,
+    image,
+    rating: existing?.rating ?? 4.5,
+    stock: Math.floor(stock),
+    status: data?.status === "inactive" ? "inactive" : "active",
+    createdAt: existing?.createdAt || nowIso,
+    updatedAt: nowIso,
+    ...(promotion ? { promotion } : {}),
+  };
+
+  // Sync stock override for this product
+  const overrides = getStockOverrides();
+  overrides[stockKey(id)] = record.stock;
   writeStorage(STOCK_KEY, overrides);
+
+  const nextList = existing
+    ? list.map((p) => (p.id === id ? record : p))
+    : [...list, record];
+
+  writeStorage(PRODUCTS_KEY, nextList);
+
+  // Ensure category exists in trendora_categories
+  const cats = ensureCategoriesInitialized();
+  if (!cats.some((c) => c.name.toLowerCase() === category.toLowerCase())) {
+    writeStorage(CATEGORIES_KEY, [
+      ...cats,
+      { id: `cat_${Date.now()}`, name: category, createdAt: nowIso },
+    ]);
+  }
+
+  return { ok: true, product: record };
+}
+
+export function deleteOrDeactivateProduct(productId, orders = []) {
+  const id = Number(productId);
+  const list = getProducts({ includeInactive: true });
+  const target = list.find((p) => p.id === id);
+  if (!target) return { ok: false, error: "Product not found." };
+
+  const referencedInOrders = orders.some((o) =>
+    Array.isArray(o.items) && o.items.some((item) => Number(item.productId) === id)
+  );
+
+  if (referencedInOrders) {
+    const updated = list.map((p) =>
+      p.id === id ? { ...p, status: "inactive", updatedAt: new Date().toISOString() } : p
+    );
+    writeStorage(PRODUCTS_KEY, updated);
+    return { ok: true, mode: "deactivated", product: updated.find((p) => p.id === id) };
+  }
+
+  const remaining = list.filter((p) => p.id !== id);
+  writeStorage(PRODUCTS_KEY, remaining);
+  return { ok: true, mode: "deleted" };
+}
+
+// ---- Category Management --------------------------------------------------
+export function getCategories() {
+  const cats = ensureCategoriesInitialized();
+  const prods = getProducts({ includeInactive: true });
+  return cats.map((c) => ({
+    ...c,
+    productCount: prods.filter((p) => p.category === c.name).length,
+  }));
+}
+
+export function addCategory(name) {
+  const clean = String(name || "").trim();
+  if (!clean) return { ok: false, error: "Category name is required." };
+
+  const cats = ensureCategoriesInitialized();
+  if (cats.some((c) => c.name.toLowerCase() === clean.toLowerCase())) {
+    return { ok: false, error: `Category "${clean}" already exists.` };
+  }
+
+  const record = {
+    id: `cat_${Date.now()}`,
+    name: clean,
+    createdAt: new Date().toISOString(),
+  };
+  writeStorage(CATEGORIES_KEY, [...cats, record]);
+  return { ok: true, category: record };
+}
+
+export function updateCategory(id, newName) {
+  const clean = String(newName || "").trim();
+  if (!clean) return { ok: false, error: "Category name is required." };
+
+  const cats = ensureCategoriesInitialized();
+  const target = cats.find((c) => c.id === id);
+  if (!target) return { ok: false, error: "Category not found." };
+
+  if (cats.some((c) => c.id !== id && c.name.toLowerCase() === clean.toLowerCase())) {
+    return { ok: false, error: `Category "${clean}" already exists.` };
+  }
+
+  const oldName = target.name;
+  const nextCats = cats.map((c) => (c.id === id ? { ...c, name: clean } : c));
+  writeStorage(CATEGORIES_KEY, nextCats);
+
+  // Keep all product category references consistent
+  const prods = getProducts({ includeInactive: true }).map((p) =>
+    p.category === oldName ? { ...p, category: clean, updatedAt: new Date().toISOString() } : p
+  );
+  writeStorage(PRODUCTS_KEY, prods);
+
+  return { ok: true };
+}
+
+export function deleteCategory(id) {
+  const cats = ensureCategoriesInitialized();
+  const target = cats.find((c) => c.id === id);
+  if (!target) return { ok: false, error: "Category not found." };
+
+  const assignedCount = getProducts({ includeInactive: true }).filter(
+    (p) => p.category === target.name
+  ).length;
+
+  if (assignedCount > 0) {
+    return {
+      ok: false,
+      error: `Cannot delete "${target.name}" because ${assignedCount} product(s) are still assigned to it.`,
+    };
+  }
+
+  writeStorage(CATEGORIES_KEY, cats.filter((c) => c.id !== id));
+  return { ok: true };
 }

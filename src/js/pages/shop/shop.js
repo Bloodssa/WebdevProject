@@ -1,6 +1,8 @@
 import "../../utils/layout.js";
-import { products } from "../../mocks/products.js";
+import { getActiveProducts } from "../../services/productService.js";
 import ProductCard from "../../components/product/ProductCard.js";
+
+const products = getActiveProducts();
 
 // FN TO GET THE ID
 const $ = (id) => document.getElementById(id);

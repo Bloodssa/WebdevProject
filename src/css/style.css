@@ -345,6 +345,24 @@ hr {
   background: var(--primary-soft-hover);
 }
 
+.auth-link {
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+
+.auth-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
 .cart-count {
   position: absolute;
   top: -4px;

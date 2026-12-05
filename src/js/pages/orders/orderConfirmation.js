@@ -1,14 +1,18 @@
 import "../../utils/layout.js";
+import { requireCustomer } from "../../services/authService.js";
 import { formatAddressLine } from "../../services/addressService.js";
 import { getOrderById } from "../../services/orderService.js";
 import { formatPrice, icon } from "../../utils/utils.js";
 import { routes } from "../../utils/routes.js";
 
+const session = requireCustomer();
 const root = document.getElementById("confirmation-root");
 const orderId = new URLSearchParams(location.search).get("id");
-const order = getOrderById(orderId);
+const order = session ? getOrderById(orderId) : null;
 
-if (!order) {
+if (!session) {
+  // Unauthorized visitors are redirected by requireCustomer()
+} else if (!order) {
   root.innerHTML = `
     <div class="empty-state" style="margin-top:48px">
       <h1>Order not found</h1>

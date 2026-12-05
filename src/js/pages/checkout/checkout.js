@@ -1,4 +1,5 @@
 import "../../utils/layout.js";
+import { requireCustomer } from "../../services/authService.js";
 import {
   deleteAddress,
   ensureSampleAddresses,
@@ -26,6 +27,7 @@ import ShippingOption from "../../components/checkout/ShippingOption.js";
 import PaymentOption from "../../components/checkout/PaymentOption.js";
 import OrderSummary from "../../components/checkout/OrderSummary.js";
 
+const session = requireCustomer();
 const contentEl = document.getElementById("checkout-content");
 const backCartLink = document.getElementById("back-to-cart-link");
 if (backCartLink) backCartLink.href = routes.cart();
@@ -154,19 +156,25 @@ contentEl?.addEventListener("change", (e) => {
   if (e.target.name === "deliveryAddress") {
     addressSuccessMessage = "";
     updateCheckoutState({ addressId: e.target.value });
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
   if (e.target.name === "shippingMethod") {
     updateCheckoutState({ shippingMethod: e.target.value });
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
   if (e.target.name === "paymentMethod") {
     updateCheckoutState({ paymentMethod: e.target.value });
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
   }
 });
 
@@ -178,7 +186,9 @@ contentEl?.addEventListener("click", (e) => {
     addressFieldErrors = {};
     addressFormError = "";
     addressSuccessMessage = "";
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -188,7 +198,9 @@ contentEl?.addEventListener("click", (e) => {
     addressDraft = null;
     addressFieldErrors = {};
     addressFormError = "";
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -200,7 +212,9 @@ contentEl?.addEventListener("click", (e) => {
     addressFormError = "";
     addressSuccessMessage = "";
     showAddressForm = true;
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -210,7 +224,9 @@ contentEl?.addEventListener("click", (e) => {
     setDefaultAddress(id);
     updateCheckoutState({ addressId: id });
     addressSuccessMessage = "Default delivery address updated.";
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -226,7 +242,9 @@ contentEl?.addEventListener("click", (e) => {
     addressSuccessMessage = remaining.length
       ? "Address deleted."
       : "Address deleted. Please add a delivery address.";
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -252,20 +270,26 @@ contentEl?.addEventListener("click", (e) => {
 
     if (!check.valid) {
       voucherError = check.reason;
-      renderCheckout();
+      if (session) {
+  renderCheckout();
+}
       return;
     }
 
     voucherError = "";
     updateCheckoutState({ voucherCode: check.voucher.code });
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
   if (e.target.closest("#remove-voucher-btn")) {
     voucherError = "";
     updateCheckoutState({ voucherCode: "" });
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -313,7 +337,9 @@ contentEl?.addEventListener("submit", (e) => {
     addressFormError = res.fieldErrors && Object.keys(res.fieldErrors).length
       ? "Please fix the highlighted fields above."
       : res.errors.join(" ");
-    renderCheckout();
+    if (session) {
+  renderCheckout();
+}
     return;
   }
 
@@ -324,7 +350,11 @@ contentEl?.addEventListener("submit", (e) => {
   addressFormError = "";
   addressSuccessMessage = "Delivery address saved and selected.";
   updateCheckoutState({ addressId: res.address.id });
+  if (session) {
   renderCheckout();
+}
 });
 
-renderCheckout();
+if (session) {
+  renderCheckout();
+}

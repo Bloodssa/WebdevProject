@@ -1,6 +1,8 @@
 import "../../utils/layout.js";
-import { products } from "../../mocks/products.js";
+import { getActiveProducts } from "../../services/productService.js";
 import { dealsCampaign } from "../../mocks/campaigns.js";
+
+const products = getActiveProducts();
 import { categoryImages } from "../../mocks/homepage.js";
 import {
   categorizePromotions,
