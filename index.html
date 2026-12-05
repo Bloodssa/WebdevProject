@@ -16,8 +16,9 @@
       <nav class="main-nav" aria-label="Main">
         <a href="./index.html" class="active">Home</a>
         <a href="./src/pages/shop.html">Shop</a>
-        <a href="./src/pages/shop.html?sort=price-asc">Deals</a>
-        <a href="#">About Us</a>
+        <a href="./src/pages/deals.html">Deals</a>
+        <a href="./src/pages/about.html">About Us</a>
+        <a href="./src/pages/orders.html">My Orders</a>
       </nav>
 
       <form class="search" action="./src/pages/shop.html" role="search">
@@ -29,7 +30,7 @@
         <input type="search" name="q" placeholder="Search products" aria-label="Search products">
       </form>
 
-      <a href="#" class="cart-btn" aria-label="Cart">
+      <a href="./src/pages/cart.html" class="cart-btn" aria-label="Cart">
         <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="9" cy="20" r="1.5" />
@@ -45,30 +46,33 @@
     <!-- Hero-->
     <section class="container" aria-label="Featured offers">
       <div class="hero-grid">
-        <article class="banner banner-green banner-hero">
+        <article class="banner banner-green banner-hero" id="hero-slider">
+          <div class="hero-slides" id="hero-slides">
+            <div class="hero-slide active">
+              <img src="./src/assets/images/hero.jpg" alt="Trendora featured collection" width="1200" height="675"
+                fetchpriority="high">
+            </div>
+          </div>
           <div class="banner-text">
             <span class="pill-coral">UP TO 50% OFF</span>
             <h1>Shop smarter, save more every day.</h1>
-            <p>Gadgets, clothing, and everyday essentials, picked for quality and priced to save.</p>
+            <p>Gadgets, clothing, and gaming gear, picked for quality and priced to save.</p>
             <div class="banner-actions">
               <a href="./src/pages/shop.html" class="btn btn-light btn-lg">Shop now</a>
-              <a href="./src/pages/shop.html?category=Electronics" class="btn btn-ghost btn-lg">Browse electronics</a>
+              <a href="./src/pages/shop.html?category=Gadgets" class="btn btn-ghost btn-lg">Browse gadgets</a>
             </div>
           </div>
-          <div class="banner-media banner-media-disc">
-            <img src="./src/assets/images/headphones.png" alt="Wireless headphones" width="600" height="600"
-              fetchpriority="high">
-          </div>
+          <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Hero slides"></div>
         </article>
 
         <article class="banner banner-purple banner-stack">
+          <div class="banner-media">
+            <img src="./src/assets/images/jacket.png" alt="Classic jacket" width="736" height="981">
+          </div>
           <div class="banner-text">
             <h2>Fresh looks for every day</h2>
             <p>Tees, jackets and more, from ₱599.</p>
             <a href="./src/pages/shop.html?category=Clothing" class="btn btn-light btn-sm">Shop clothing</a>
-          </div>
-          <div class="banner-media">
-            <img src="./src/assets/images/Polo.png" alt="Folded polo shirts" width="736" height="981">
           </div>
         </article>
       </div>
@@ -124,8 +128,9 @@
         <p>© <span data-year>2026</span> Trendora. All rights reserved.</p>
       </div>
       <nav class="footer-links" aria-label="Footer">
-        <a href="#">About</a>
-        <a href="#">Contact</a>
+        <a href="./src/pages/about.html">About</a>
+        <a href="./src/pages/orders.html">My Orders</a>
+        <a href="./src/pages/cart.html">Cart</a>
         <a href="#">Privacy</a>
         <a href="#">Terms</a>
       </nav>

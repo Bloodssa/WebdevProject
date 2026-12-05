@@ -1,0 +1,313 @@
+/* Checkout Page Styles */
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-main {
+  display: grid;
+  gap: 20px;
+}
+
+.checkout-section {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 16px;
+}
+
+.checkout-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkout-section-head h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* Address cards & form */
+.address-list {
+  display: grid;
+  gap: 12px;
+}
+
+.address-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.address-card.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.address-radio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.address-radio-row input {
+  margin-top: 4px;
+  accent-color: var(--primary);
+}
+
+.address-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.address-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 600;
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.address-form {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+}
+
+.field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.field input,
+.input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.field input:focus,
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.field.is-invalid input {
+  border-color: var(--coral);
+}
+
+.field-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.form-success {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1px solid #bfe8cc;
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.address-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.form-error {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #fdeceb;
+  border: 1px solid #f7c2bf;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+/* Checkout items */
+.checkout-items-list {
+  display: grid;
+  gap: 12px;
+}
+
+.checkout-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.checkout-item img {
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  object-fit: contain;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+}
+
+.checkout-item-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Choice cards (Shipping & Payment) */
+.choice-list {
+  display: grid;
+  gap: 10px;
+}
+
+.choice-grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.choice-card.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.choice-card input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+
+.choice-body {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Voucher */
+.voucher-box {
+  padding-top: 4px;
+}
+
+.voucher-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.voucher-input-row .input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.voucher-applied-msg,
+.voucher-error-msg {
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.voucher-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.voucher-hint-chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-grid,
+  .choice-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .address-card {
+    flex-direction: column;
+  }
+}

@@ -1,6 +1,6 @@
 import "./layout.js";
 import { products } from "./mocks/products.js";
-import { features, promos, brands, categoryImages, popularCategory } from "./mocks/homepage.js";
+import { features, promos, brands, categoryImages, heroSlides, popularCategory } from "./mocks/homepage.js";
 import { mount } from "./utils.js";
 import { routes } from "./routes.js";
 import SectionHeader from "./components/SectionHeader.js";
@@ -62,3 +62,72 @@ arrivalsTabs?.addEventListener("click", (e) => {
   tab.setAttribute("aria-pressed", "true");
   arrivalsGrid.innerHTML = ProductGrid(getNewArrivals(tab.dataset.filter));
 });
+
+// ---- Hero image slider ----------------------------------------------------
+function initHeroSlider() {
+  const slider = document.getElementById("hero-slider");
+  const slidesEl = document.getElementById("hero-slides");
+  const dotsEl = document.getElementById("hero-dots");
+  if (!slider || !slidesEl || !dotsEl || !heroSlides.length) return;
+
+  slidesEl.innerHTML = heroSlides
+    .map(
+      (slide, i) => `
+        <div class="hero-slide ${i === 0 ? "active" : ""}">
+          <img src="${slide.image}" alt="${slide.alt}" width="1200" height="675" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+        </div>`
+    )
+    .join("");
+
+  if (heroSlides.length <= 1) return;
+
+  dotsEl.innerHTML = heroSlides
+    .map(
+      (_, i) =>
+        `<button type="button" class="hero-dot ${i === 0 ? "active" : ""}" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}" data-slide="${i}"></button>`
+    )
+    .join("");
+
+  let current = 0;
+  let timerId = null;
+  const slideNodes = [...slidesEl.querySelectorAll(".hero-slide")];
+  const dotNodes = [...dotsEl.querySelectorAll(".hero-dot")];
+
+  const goTo = (index) => {
+    slideNodes[current].classList.remove("active");
+    dotNodes[current].classList.remove("active");
+    dotNodes[current].setAttribute("aria-selected", "false");
+
+    current = (index + slideNodes.length) % slideNodes.length;
+    slideNodes[current].classList.add("active");
+    dotNodes[current].classList.add("active");
+    dotNodes[current].setAttribute("aria-selected", "true");
+  };
+
+  const stop = () => {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const start = () => {
+    stop();
+    timerId = setInterval(() => goTo(current + 1), 5000);
+  };
+
+  dotsEl.addEventListener("click", (e) => {
+    const dot = e.target.closest("[data-slide]");
+    if (!dot) return;
+    goTo(Number(dot.dataset.slide));
+    start();
+  });
+
+  slider.addEventListener("mouseenter", stop);
+  slider.addEventListener("mouseleave", start);
+  window.addEventListener("pagehide", stop, { once: true });
+
+  start();
+}
+
+initHeroSlider();

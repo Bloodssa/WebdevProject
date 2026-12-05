@@ -2,9 +2,16 @@ import { routes } from "../routes.js";
 
 const asset = (file) => new URL(`../../assets/images/${file}`, import.meta.url).href;
 
+// Hero slider images — add more image entries here anytime.
+export const heroSlides = [
+    { image: asset("hero.jpg"), alt: "Trendora featured collection" },
+    { image: asset("headphones.png"), alt: "Wireless headphones showcase" },
+    { image: asset("Watch.png"), alt: "Minimalist wrist watch showcase" },
+];
+
 // Category -> photo. Categories without an entry fall back to an icon.
 export const categoryImages = {
-    Electronics: asset("headphones.png"),
+    Gadgets: asset("headphones.png"),
     Clothing: asset("Polo.png"),
     Footwear: asset("Shoe.png"),
     Bags: asset("Bagpack.png"),
@@ -13,17 +20,17 @@ export const categoryImages = {
 
 // category to redirect in brands
 export const brands = [
-    { name: "Auralux", category: "Electronics" },
-    { name: "Keyforge", category: "Electronics" },
+    { name: "Auralux", category: "Gadgets" },
+    { name: "Keyforge", category: "Gadgets" },
     { name: "Threadly", category: "Clothing" },
     { name: "Denimo", category: "Clothing" },
     { name: "Stridewell", category: "Footwear" },
     { name: "Packhaus", category: "Bags" },
     { name: "Tempo", category: "Accessories" },
-    { name: "Hearthly", category: "Home & Living" },
+    { name: "FrameForge", category: "Gaming" },
 ];
 
-export const popularCategory = "Electronics";
+export const popularCategory = "Gadgets";
 
 export const promos = [
     {

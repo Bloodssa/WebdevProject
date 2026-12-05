@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | My Orders</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/cart.css">
+  <link rel="stylesheet" href="../css/orders.css">
+</head>
+
+<body data-page="orders">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="container" id="orders-root">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a><span>/</span><span aria-current="page">My Orders</span>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1>My Orders</h1>
+        <p class="muted" id="orders-subtitle">Track and manage your Trendora orders</p>
+      </div>
+      <a href="./shop.html" class="see-all" id="orders-shop-link">Continue shopping</a>
+    </div>
+
+    <div class="pill-row" id="orders-filter-tabs" role="group" aria-label="Filter orders by status"></div>
+    <div class="orders-list" id="orders-list"></div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="../js/orders.js"></script>
+</body>
+
+</html>

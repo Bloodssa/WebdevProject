@@ -7,8 +7,9 @@ const page = document.body.dataset.page;
 const links = [
   { key: "home", href: routes.home(), label: "Home" },
   { key: "shop", href: routes.shop(), label: "Shop" },
-  { key: "deals", href: routes.shop({ sort: "price-asc" }), label: "Deals" },
-  { key: "contact", href: "#", label: "Contact" },
+  { key: "deals", href: routes.deals(), label: "Deals" },
+  { key: "about-us", href: routes.about(), label: "About Us" },
+  { key: "orders", href: routes.orders(), label: "My Orders" },
 ];
 
 // Pages that ship their header/footer as static HTML (e.g. the homepage) are left
@@ -31,7 +32,7 @@ if (header && !header.hasChildNodes()) header.innerHTML = `
       <input type="search" name="q" placeholder="Search products" aria-label="Search products">
     </form>
 
-    <a href="#" class="cart-btn" aria-label="Cart">
+    <a href="${routes.cart()}" class="cart-btn" aria-label="Cart">
       ${icon("cart", 20)}
       <span class="cart-count" data-cart-count hidden>0</span>
     </a>
@@ -44,8 +45,9 @@ if (footer && !footer.hasChildNodes()) footer.innerHTML = `
       <p>© ${new Date().getFullYear()} Trendora. All rights reserved.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
-      <a href="#">About</a>
-      <a href="#">Contact</a>
+      <a href="${routes.about()}">About</a>
+      <a href="${routes.orders()}">My Orders</a>
+      <a href="${routes.cart()}">Cart</a>
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
     </nav>

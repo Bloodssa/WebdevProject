@@ -1,27 +1,30 @@
 import "./layout.js";
-import { products } from "./mocks/products.js";
+import { getProductById, getProducts, resolveVariant } from "./services/productService.js";
+import { getProductPricing } from "./promotions.js";
 import { formatPrice, renderRating, flash, icon } from "./utils.js";
+import { routes } from "./routes.js";
 import ProductCard from "./components/ProductCard.js";
 import { addToCart } from "./cart.js";
 
 const root = document.getElementById("product-root");
 const id = Number(new URLSearchParams(location.search).get("id"));
-const product = products.find((p) => p.id === id);
+const product = getProductById(id);
 
 if (!product) {
   root.innerHTML = `
     <div class="empty-state" style="margin-top:48px">
       <h1>Product not found</h1>
       <p class="muted">The product you're looking for doesn't exist or was removed.</p>
-      <a href="./shop.html" class="btn btn-primary">Back to shop</a>
+      <a href="${routes.shop()}" class="btn btn-primary">Back to shop</a>
     </div>`;
 } else {
   renderProduct(product);
 }
 
 function getRelated(p, limit = 4) {
-  const same = products.filter((x) => x.category === p.category && x.id !== p.id);
-  const others = products.filter((x) => x.category !== p.category);
+  const all = getProducts();
+  const same = all.filter((x) => x.category === p.category && x.id !== p.id);
+  const others = all.filter((x) => x.category !== p.category);
   return [...same, ...others].slice(0, limit);
 }
 
@@ -35,7 +38,40 @@ function renderProduct(p) {
     { name: "Mint", hex: "#b9e8c8" },
     { name: "Navy", hex: "#1e3a5f" },
   ];
-  const monthly = p.price / 6;
+  const pricing = getProductPricing(p);
+  const monthly = pricing.currentPrice / 6;
+  const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
+  const initialVariant = hasVariants ? p.variants[0] : null;
+  const initialStock = initialVariant ? initialVariant.stock : p.stock;
+
+  const variantHtml = hasVariants
+    ? `<fieldset class="option-group">
+         <legend>Choose option: <span class="muted" id="variant-label">${Object.values(initialVariant.attributes).join(" · ")}</span></legend>
+         <div class="pill-row" style="margin-bottom:0">
+           ${p.variants
+             .map(
+               (v, i) => `
+               <button type="button" class="pill" data-variant-id="${v.id}" aria-pressed="${i === 0 ? "true" : "false"}" ${v.stock <= 0 ? "disabled" : ""}>
+                 ${Object.values(v.attributes).join(" / ")}${v.stock <= 0 ? " (Out)" : ""}
+               </button>`
+             )
+             .join("")}
+         </div>
+       </fieldset>`
+    : `<fieldset class="option-group">
+         <legend>Choose a color: <span class="muted" id="color-name">${colors[0].name}</span></legend>
+         <div class="swatches">
+           ${colors
+             .map(
+               (c, i) => `
+             <label class="swatch" style="--swatch:${c.hex}">
+               <input type="radio" name="color" value="${c.name}" ${i === 0 ? "checked" : ""}>
+               <span class="sr-only">${c.name}</span>
+             </label>`
+             )
+             .join("")}
+         </div>
+       </fieldset>`;
 
   root.innerHTML = `
     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -71,38 +107,31 @@ function renderProduct(p) {
         <hr>
 
         <div class="price-block">
-          <p class="price-lg">${formatPrice(p.price)}</p>
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+            <p class="price-lg">${formatPrice(pricing.currentPrice)}</p>
+            ${pricing.hasDiscount ? `<span class="card-price-old">${formatPrice(pricing.originalPrice)}</span><span class="chip">${pricing.discountPercent}% OFF</span>` : ""}
+          </div>
           <p class="installment">or ${formatPrice(monthly)}/month · <strong>6 months financing</strong></p>
         </div>
 
         <hr>
 
-        <fieldset class="option-group">
-          <legend>Choose a color: <span class="muted" id="color-name">${colors[0].name}</span></legend>
-          <div class="swatches">
-            ${colors
-              .map(
-                (c, i) => `
-              <label class="swatch" style="--swatch:${c.hex}">
-                <input type="radio" name="color" value="${c.name}" ${i === 0 ? "checked" : ""}>
-                <span class="sr-only">${c.name}</span>
-              </label>`
-              )
-              .join("")}
-          </div>
-        </fieldset>
+        ${variantHtml}
 
         <hr>
 
         <div class="qty-row">
           <div class="qty">
             <button type="button" id="qty-dec" aria-label="Decrease quantity">−</button>
-            <input type="number" id="qty" value="1" min="1" max="${p.stock}" readonly aria-label="Quantity">
+            <input type="number" id="qty" value="1" min="1" max="${Math.max(1, initialStock)}" readonly aria-label="Quantity">
             <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
           </div>
-          <p class="small">
-            Only <strong class="text-coral">${p.stock} items</strong> left!<br>
-            <span class="muted">Don't miss it</span>
+          <p class="small" id="stock-status">
+            ${
+              initialStock > 0
+                ? `Only <strong class="text-coral">${initialStock} items</strong> left!<br><span class="muted">Don't miss it</span>`
+                : `<strong class="text-coral">Out of stock</strong>`
+            }
           </p>
         </div>
 
@@ -164,10 +193,16 @@ function wireEvents(p) {
     })
   );
 
-  // Color
+  let selectedVariantId = Array.isArray(p.variants) && p.variants.length ? p.variants[0].id : null;
+  let selectedColor = "Black";
+  let currentMaxStock = selectedVariantId ? p.variants[0].stock : p.stock;
+
+  // Color (for products without explicit variants)
   document.querySelectorAll('input[name="color"]').forEach((input) =>
     input.addEventListener("change", () => {
-      document.getElementById("color-name").textContent = input.value;
+      selectedColor = input.value;
+      const el = document.getElementById("color-name");
+      if (el) el.textContent = input.value;
     })
   );
 
@@ -175,24 +210,56 @@ function wireEvents(p) {
   const qty = document.getElementById("qty");
   const dec = document.getElementById("qty-dec");
   const inc = document.getElementById("qty-inc");
+  const stockStatus = document.getElementById("stock-status");
   const setQty = (n) => {
-    qty.value = Math.min(Math.max(n, 1), p.stock);
+    const max = Math.max(1, currentMaxStock);
+    qty.max = max;
+    qty.value = Math.min(Math.max(n, 1), max);
     dec.disabled = Number(qty.value) <= 1;
-    inc.disabled = Number(qty.value) >= p.stock;
+    inc.disabled = Number(qty.value) >= max || currentMaxStock <= 0;
   };
   dec.addEventListener("click", () => setQty(Number(qty.value) - 1));
   inc.addEventListener("click", () => setQty(Number(qty.value) + 1));
   setQty(1);
 
+  // Explicit variant selector
+  document.querySelectorAll("[data-variant-id]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      document.querySelector('[data-variant-id][aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-pressed", "true");
+      selectedVariantId = btn.dataset.variantId;
+      const variant = resolveVariant(p, selectedVariantId);
+      if (variant) {
+        currentMaxStock = variant.stock;
+        const label = document.getElementById("variant-label");
+        if (label) label.textContent = Object.values(variant.attributes).join(" · ");
+        if (stockStatus) {
+          stockStatus.innerHTML =
+            currentMaxStock > 0
+              ? `Only <strong class="text-coral">${currentMaxStock} items</strong> left!<br><span class="muted">Don't miss it</span>`
+              : `<strong class="text-coral">Out of stock</strong>`;
+        }
+        setQty(Number(qty.value));
+      }
+    })
+  );
+
   // Cart
+  const getCartPayload = () =>
+    selectedVariantId
+      ? { variantId: selectedVariantId }
+      : { attributes: { Color: selectedColor } };
+
   const addBtn = document.getElementById("add-cart");
   addBtn.addEventListener("click", () => {
-    addToCart(p.id, Number(qty.value));
-    flash(addBtn, "Added ✓");
+    const res = addToCart(p.id, Number(qty.value), getCartPayload());
+    flash(addBtn, res.ok ? "Added ✓" : "Out of stock");
   });
   document.getElementById("buy-now").addEventListener("click", () => {
-    addToCart(p.id, Number(qty.value));
-    alert("Added to cart. Checkout coming soon!");
+    const res = addToCart(p.id, Number(qty.value), { ...getCartPayload(), selected: true });
+    if (res.ok) {
+      location.href = routes.checkout();
+    }
   });
 
   // Tabs

@@ -2,6 +2,11 @@
 export const formatPrice = (n) =>
   "₱" + n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+export const getDiscountPercent = (product) =>
+  product?.originalPrice && product.originalPrice > product.price
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
+
 export const renderRating = (rating) =>
   `<span class="card-rating"><span class="star" aria-hidden="true">★</span> ${rating.toFixed(1)}</span>`;
 
@@ -21,18 +26,19 @@ const ICONS = {
   bag: `<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 14h6"/>`,
   watch: `<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1 1M9 7l1-4h4l1 4M9 17l1 4h4l1-4"/>`,
   home: `<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
+  gpu: `<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M6 18v2M10 18v2"/>`,
 };
 
 export const icon = (name, size = 24) =>
   `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.tag}</svg>`;
 
 const CATEGORY_ICONS = {
-  Electronics: "headset",
+  Gadgets: "headset",
   Clothing: "shirt",
   Footwear: "shoe",
   Bags: "bag",
   Accessories: "watch",
-  "Home & Living": "home",
+  Gaming: "gpu",
 };
 export const categoryIcon = (category, size = 28) => icon(CATEGORY_ICONS[category] || "tag", size);
 
