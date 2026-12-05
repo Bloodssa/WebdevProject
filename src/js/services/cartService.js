@@ -1,6 +1,6 @@
-import { getProductPricing } from "../promotions.js";
+import { getProductPricing } from "../utils/promotions.js";
 import { getAvailableStock, getProductById, resolveVariant } from "./productService.js";
-import { readStorage, removeStorage, writeStorage } from "./storage.js";
+import { readStorage, removeStorage, writeStorage } from "../utils/storage.js";
 
 const CART_KEY = "trendora_cart";
 const LEGACY_CART_KEY = "trendora-cart";

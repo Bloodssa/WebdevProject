@@ -7,7 +7,7 @@ import {
   getShippingMethod,
 } from "./checkoutService.js";
 import { decrementStock, getAvailableStock, getProductById, resolveVariant } from "./productService.js";
-import { readStorage, writeStorage } from "./storage.js";
+import { readStorage, writeStorage } from "../utils/storage.js";
 import { markVoucherUsed, validateVoucher } from "./voucherService.js";
 
 const ORDERS_KEY = "trendora_orders";

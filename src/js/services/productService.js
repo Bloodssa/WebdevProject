@@ -1,5 +1,5 @@
 import { products as baseProducts } from "../mocks/products.js";
-import { readStorage, writeStorage } from "./storage.js";
+import { readStorage, writeStorage } from "../utils/storage.js";
 
 const STOCK_KEY = "trendora_stock";
 

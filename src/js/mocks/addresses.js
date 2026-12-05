@@ -1,7 +1,7 @@
 export const sampleAddresses = [
   {
     id: "addr_sample_1",
-    recipient: "Rovelyn Baterbonia",
+    recipient: "Kerwin Noha (Kapatid ni Rovelyn)",
     contactNumber: "09171234567",
     houseNumber: "123",
     street: "A.C. Cortes Avenue",
@@ -14,7 +14,7 @@ export const sampleAddresses = [
   },
   {
     id: "addr_sample_2",
-    recipient: "Kerwin Noha (Kapatid ni Rovelyn)",
+    recipient: "Rovelyn Baterbonia",
     contactNumber: "09181234567",
     houseNumber: "Unit 204",
     street: "M.L. Quezon National Highway",
@@ -24,18 +24,5 @@ export const sampleAddresses = [
     postalCode: "6015",
     country: "Philippines",
     isDefault: false,
-  },
-  {
-    id: "addr_sample_3",
-    recipient: "Alex Reyes",
-    contactNumber: "09201234567",
-    houseNumber: "Block 5, Lot 12",
-    street: "Hernan Cortes Street",
-    barangay: "Banilad",
-    city: "Cebu City",
-    province: "Cebu",
-    postalCode: "6000",
-    country: "Philippines",
-    isDefault: false,
-  },
+  }
 ];

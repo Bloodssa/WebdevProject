@@ -1,5 +1,5 @@
 import { sampleAddresses } from "../mocks/addresses.js";
-import { readStorage, writeStorage } from "./storage.js";
+import { readStorage, writeStorage } from "../utils/storage.js";
 
 const ADDRESS_KEY = "trendora_addresses";
 const ADDRESS_INIT_KEY = "trendora_addresses_initialized";

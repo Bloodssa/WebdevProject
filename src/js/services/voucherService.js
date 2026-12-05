@@ -1,5 +1,5 @@
 import { mockVouchers } from "../mocks/vouchers.js";
-import { readStorage, writeStorage } from "./storage.js";
+import { readStorage, writeStorage } from "../utils/storage.js";
 
 const VOUCHER_USAGE_KEY = "trendora_vouchers";
 

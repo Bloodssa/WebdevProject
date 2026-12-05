@@ -1,4 +1,4 @@
-import { readStorage, removeStorage, writeStorage } from "./storage.js";
+import { readStorage, removeStorage, writeStorage } from "../utils/storage.js";
 import { validateVoucher } from "./voucherService.js";
 
 const CHECKOUT_KEY = "trendora_checkout";

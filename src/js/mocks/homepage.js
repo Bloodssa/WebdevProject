@@ -1,4 +1,4 @@
-import { routes } from "../routes.js";
+import { routes } from "../utils/routes.js";
 
 const asset = (file) => new URL(`../../assets/images/${file}`, import.meta.url).href;
 
