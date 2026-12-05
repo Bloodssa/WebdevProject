@@ -22,8 +22,8 @@ if (header && !header.hasChildNodes()) header.innerHTML = `
 
     <nav class="main-nav" aria-label="Main">
       ${links
-    .map((l) => `<a href="${l.href}" class="${l.key === page ? "active" : ""}">${l.label}</a>`)
-    .join("")}
+        .map((l) => `<a href="${l.href}" class="${l.key === page ? "active" : ""}">${l.label}</a>`)
+        .join("")}
     </nav>
 
     <form class="search" action="${routes.shop()}" role="search">

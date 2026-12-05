@@ -42,9 +42,8 @@ export const categoryIcon = (category, size = 28) => icon(CATEGORY_ICONS[categor
 export function mount(target, html) {
   const el = typeof target === "string" ? document.getElementById(target) : target;
   if (!el || el.dataset.mounted) return el;
-  el.innerHTML = html;
+  el.innerHTML = html;  
   el.dataset.mounted = "true";
-
   return el;
 }
 

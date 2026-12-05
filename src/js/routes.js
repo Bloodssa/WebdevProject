@@ -9,10 +9,9 @@ const PAGES = {
     product: resolve("../pages/product.html")
 };
 
-const withParams = (base, params) => {
+const withParams = (base, params = {}) => {
     const url = new URL(base);
     Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
-
     return url.href;
 };
 
