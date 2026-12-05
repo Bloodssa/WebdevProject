@@ -65,12 +65,17 @@
   border: 1px solid var(--border);
 }
 
-.status-pending,
+.status-pending {
+  background: var(--status-warning-bg, oklch(92.4% 0.12 95.746));
+  color: var(--status-warning-text, #594500);
+  border-color: transparent;
+}
+
 .status-confirmed,
 .status-processing {
-  background: var(--lavender);
-  color: var(--lavender-ink);
-  border-color: transparent;
+  background: var(--status-neutral-bg, var(--bg));
+  color: var(--status-neutral-text, var(--text-soft));
+  border-color: var(--border);
 }
 
 .status-shipped,

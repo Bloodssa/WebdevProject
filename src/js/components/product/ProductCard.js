@@ -14,9 +14,12 @@ export default function ProductCard(product) {
     ? `<span class="card-badge-ending">Ending soon</span>`
     : "";
 
+  const outOfStock = typeof product.stock === "number" && product.stock <= 0;
   const stock =
     typeof product.stock === "number"
-      ? product.stock <= 15
+      ? outOfStock
+        ? `<span class="stock low">Out of stock</span>`
+        : product.stock <= 15
         ? `<span class="stock low">Only ${product.stock} left</span>`
         : `<span class="stock">In stock</span>`
       : "";
@@ -52,8 +55,8 @@ export default function ProductCard(product) {
         </div>
       </a>
       <div class="card-footer">
-        <button type="button" class="btn btn-soft btn-sm btn-block" data-add-to-cart="${product.id}">
-          Add to cart
+        <button type="button" class="btn btn-soft btn-sm btn-block" data-add-to-cart="${product.id}" ${outOfStock ? "disabled" : ""}>
+          ${outOfStock ? "Out of stock" : "Add to cart"}
         </button>
       </div>
     </article>`;

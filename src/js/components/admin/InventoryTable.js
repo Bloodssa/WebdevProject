@@ -9,7 +9,6 @@ export default function InventoryTable(rows) {
         <thead>
           <tr>
             <th>Product</th>
-            <th>SKU</th>
             <th>Category</th>
             <th>Current Stock</th>
             <th>Status</th>
@@ -30,7 +29,6 @@ export default function InventoryTable(rows) {
                   </div>
                 </div>
               </td>
-              <td><code>${r.sku}</code></td>
               <td>${r.category}</td>
               <td><strong>${r.stock}</strong></td>
               <td><span class="stock-pill stock-${r.stockStatus.key}">${r.stockStatus.label}</span></td>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | Deals</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/deals.css">
+</head>
+
+<body data-page="deals">
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="logo">trendora</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="../../../index.html">Home</a>
+        <a href="../shop/shop.html">Shop</a>
+        <a href="../deals/deals.html" class="active">Deals</a>
+        <a href="../about/about.html">About Us</a>
+        <a href="../orders/orders.html">My Orders</a>
+      </nav>
+
+      <form class="search" action="../shop/shop.html" role="search">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input type="search" name="q" placeholder="Search products" aria-label="Search products">
+      </form>
+
+      <a href="../auth/login.html" class="auth-link" data-auth-link>Sign in</a>
+
+      <a href="../cart/cart.html" class="cart-btn" aria-label="Cart">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="18" cy="20" r="1.5" />
+          <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" />
+        </svg>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Deals Hero -->
+    <section class="container" aria-label="Deals hero">
+      <div class="deals-hero">
+        <article class="banner banner-green deals-hero-banner">
+          <div class="banner-text deals-hero-text">
+            <span class="pill-coral" id="deals-hero-badge">SPECIAL OFFERS</span>
+            <h1>Big deals. Better finds.</h1>
+            <p>Discover amazing offers on the products you love. Shop your favorites while the savings last.</p>
+
+            <div class="campaign-countdown" id="campaign-countdown" aria-live="off"></div>
+
+            <div class="banner-actions">
+              <a href="#flash-deals" class="btn btn-light btn-lg">Shop deals</a>
+              <a href="#deal-categories" class="btn btn-ghost btn-lg">Explore categories</a>
+            </div>
+          </div>
+          <div class="deals-hero-visual" aria-hidden="true">
+            <div class="deals-hero-disc">
+              <img src="../../assets/images/headphones.png" alt="Wireless headphones on deal" width="420" height="420"
+                fetchpriority="high">
+            </div>
+            <div class="deals-hero-mini">
+              <img src="../../assets/images/Watch.png" alt="Minimalist wrist watch" width="180" height="180">
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Featured Deals -->
+    <section class="container section" aria-label="Featured deals">
+      <div class="section-head-slot" id="featured-deals-head"></div>
+      <div class="featured-deals-grid" id="featured-deals-grid"></div>
+    </section>
+
+    <!-- Flash Deals -->
+    <section class="container section" id="flash-deals" aria-label="Flash deals">
+      <div class="section-head-slot" id="flash-deals-head"></div>
+      <div class="product-grid" id="flash-deals-grid"></div>
+    </section>
+
+    <!-- Shop by Deal Category -->
+    <section class="container section" id="deal-categories" aria-label="Shop by deal category">
+      <div class="section-head-slot" id="deal-categories-head"></div>
+      <div class="category-grid" id="deal-categories-grid"></div>
+    </section>
+
+    <!-- Discounted Products (Regular + All Active Filterable) -->
+    <section class="container section" id="discounted-products" aria-label="Discounted products">
+      <div class="section-head-slot" id="discounted-head"></div>
+      <div class="pill-row" id="deals-filter-tabs" role="group" aria-label="Filter deals by category"></div>
+      <div class="product-grid" id="discounted-grid"></div>
+    </section>
+
+    <!-- Clearance Deals -->
+    <section class="container section" id="clearance-deals" aria-label="Clearance deals">
+      <div class="section-head-slot" id="clearance-deals-head"></div>
+      <div class="product-grid" id="clearance-deals-grid"></div>
+    </section>
+
+    <!-- Promotional Banners -->
+    <section class="container section" aria-label="Promotional highlights">
+      <div class="deals-promo-grid" id="deals-promo-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="../../js/pages/deals/deals.js"></script>
+</body>
+
+</html>

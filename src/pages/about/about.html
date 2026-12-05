@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | About Us</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/about.css">
+</head>
+
+<body data-page="about-us">
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="logo">trendora</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="../../../index.html">Home</a>
+        <a href="../shop/shop.html">Shop</a>
+        <a href="../deals/deals.html">Deals</a>
+        <a href="../about/about.html" class="active">About Us</a>
+        <a href="../orders/orders.html">My Orders</a>
+      </nav>
+
+      <form class="search" action="../shop/shop.html" role="search">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input type="search" name="q" placeholder="Search products" aria-label="Search products">
+      </form>
+
+      <a href="../auth/login.html" class="auth-link" data-auth-link>Sign in</a>
+
+      <a href="../cart/cart.html" class="cart-btn" aria-label="Cart">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="18" cy="20" r="1.5" />
+          <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" />
+        </svg>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- About Hero -->
+    <section class="container" aria-label="About Trendora">
+      <div class="about-hero">
+        <div class="about-hero-copy">
+          <span class="chip">ABOUT TRENDORA</span>
+          <h1>Shopping made simpler. Finding more exciting.</h1>
+          <p>
+            Trendora brings together gadgets, fashion, and everyday essentials in one convenient shopping destination.
+            Discover products you'll love while enjoying a straightforward shopping experience.
+          </p>
+          <div class="about-hero-actions" id="about-hero-actions"></div>
+        </div>
+
+        <div class="about-hero-showcase" aria-hidden="true">
+          <div class="showcase-tile showcase-tile-green">
+            <img src="../../assets/images/headphones.png" alt="" width="240" height="240" fetchpriority="high">
+            <span>Electronics</span>
+          </div>
+          <div class="showcase-tile showcase-tile-lavender">
+            <img src="../../assets/images/Polo.png" alt="" width="240" height="240">
+            <span>Fashion</span>
+          </div>
+          <div class="showcase-tile showcase-tile-surface">
+            <img src="../../assets/images/Shoe.png" alt="" width="240" height="240">
+            <span>Footwear</span>
+          </div>
+          <div class="showcase-tile showcase-tile-coral">
+            <img src="../../assets/images/Watch.png" alt="" width="240" height="240">
+            <span>Accessories</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Brand Showcase -->
+    <section class="container section" aria-label="Inside Trendora">
+      <div class="section-head-slot" id="bento-head"></div>
+      <div class="bento-grid" id="bento-grid"></div>
+    </section>
+
+    <!-- What Makes Trendora Different -->
+    <section class="container section" aria-label="What makes Trendora different">
+      <div class="section-head-slot" id="different-head"></div>
+      <div class="features" id="different-features"></div>
+    </section>
+
+    <!-- Brand Mission -->
+    <section class="container section" aria-label="Our Mission">
+      <div class="mission-card">
+        <span class="eyebrow text-primary">Our Mission</span>
+        <h2>
+          To make everyday shopping more accessible and convenient by bringing a variety of useful products together
+          in one easy-to-use online destination.
+        </h2>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="container section" aria-label="Get started">
+      <div class="about-cta banner banner-green">
+        <div class="banner-text about-cta-text">
+          <h2>Ready to discover something new?</h2>
+          <p>Explore Trendora and find products that fit your everyday needs.</p>
+          <div class="banner-actions" id="about-closing-actions"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="../../js/pages/about/about.js"></script>
+</body>
+
+</html>

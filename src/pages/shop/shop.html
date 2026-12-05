@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trendora | Shop</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/shop.css">
+</head>
+
+<body data-page="shop">
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="logo">trendora</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="../../../index.html">Home</a>
+        <a href="../shop/shop.html" class="active">Shop</a>
+        <a href="../deals/deals.html">Deals</a>
+        <a href="../about/about.html">About Us</a>
+        <a href="../orders/orders.html">My Orders</a>
+      </nav>
+
+      <form class="search" action="../shop/shop.html" role="search">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input type="search" name="q" placeholder="Search products" aria-label="Search products">
+      </form>
+
+      <a href="../auth/login.html" class="auth-link" data-auth-link>Sign in</a>
+
+      <a href="../cart/cart.html" class="cart-btn" aria-label="Cart">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="18" cy="20" r="1.5" />
+          <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" />
+        </svg>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Home</a><span>/</span><span aria-current="page">Shop</span>
+    </nav>
+
+    <div class="shop-head">
+      <div>
+        <h1 id="shop-title">All products</h1>
+        <p class="muted" id="result-count"></p>
+      </div>
+      <label for="sort-select" class="sr-only">Sort products</label>
+      <select id="sort-select" class="select">
+        <option value="default">Sort by: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Highest Rated</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="filters" aria-label="Filters">
+        <div class="filters-head">
+          <h2>Filters</h2>
+          <button type="button" class="link-btn" id="clear-filters">Clear all</button>
+        </div>
+
+        <fieldset class="filter-group">
+          <legend>Category</legend>
+          <div class="check-list" id="category-filters"></div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Max price: <span class="text-primary" id="price-value"></span></legend>
+          <div class="check-list">
+            <input type="range" id="price-range" class="range" min="0" step="100" aria-label="Maximum price">
+            <div class="range-labels"><span>₱0</span><span id="price-max-label"></span></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Rating</legend>
+          <div class="check-list">
+            <label class="check"><input type="radio" name="rating" value="0" checked> All ratings</label>
+            <label class="check"><input type="radio" name="rating" value="4.7"> 4.7 ★ &amp; up</label>
+            <label class="check"><input type="radio" name="rating" value="4.5"> 4.5 ★ &amp; up</label>
+          </div>
+        </fieldset>
+      </aside>
+
+      <section aria-label="Product listing">
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script type="module" src="../../js/pages/shop/shop.js"></script>
+</body>
+
+</html>

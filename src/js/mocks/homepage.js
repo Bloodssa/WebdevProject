@@ -4,18 +4,19 @@ const asset = (file) => new URL(`../../assets/images/${file}`, import.meta.url).
 
 // Hero slider images — add more image entries here anytime.
 export const heroSlides = [
-    { image: asset("hero.jpg"), alt: "Trendora featured collection" },
-    { image: asset("headphones.png"), alt: "Wireless headphones showcase" },
-    { image: asset("Watch.png"), alt: "Minimalist wrist watch showcase" },
+    { image: asset("hero.webp"), alt: "Trendora featured collection" },
+    { image: asset("hero-1.jpg"), alt: "Wireless headphones showcase" },
+    { image: asset("hero-2.jpg"), alt: "Minimalist wrist watch showcase" },
 ];
 
 // Category -> photo. Categories without an entry fall back to an icon.
 export const categoryImages = {
-    Gadgets: asset("headphones.png"),
-    Clothing: asset("Polo.png"),
-    Footwear: asset("Shoe.png"),
-    Bags: asset("Bagpack.png"),
-    Accessories: asset("Watch.png"),
+    Gadgets: asset("category/gadgets.jpg"),
+    Clothing: asset("category/apparel.jpg"),
+    Footwear: asset("category/footwear.webp"),
+    Bags: asset("category/bag.webp"),
+    Accessories: asset("category/acc.webp"),
+    Gaming: asset("category/graphics.webp"),
 };
 
 // category to redirect in brands

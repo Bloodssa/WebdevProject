@@ -35,7 +35,6 @@ if (session) {
       const matchesQ =
         !q ||
         p.name.toLowerCase().includes(q) ||
-        p.sku?.toLowerCase().includes(q) ||
         p.brand?.toLowerCase().includes(q);
       const matchesCat = categoryFilter === "All" || p.category === categoryFilter;
       const matchesStatus =
@@ -69,7 +68,6 @@ if (session) {
             <thead>
               <tr>
                 <th>Product</th>
-                <th>SKU</th>
                 <th>Category</th>
                 <th>Price</th>
                 <th>Stock</th>
@@ -92,7 +90,6 @@ if (session) {
                           </div>
                         </div>
                       </td>
-                      <td><code>${p.sku}</code></td>
                       <td>${p.category}</td>
                       <td>
                         <strong>${formatPrice(pricing.currentPrice)}</strong>
@@ -129,7 +126,7 @@ if (session) {
         </div>
 
         <div class="admin-toolbar">
-          <input type="search" id="prod-search" class="input" value="${search}" placeholder="Search name, SKU, brand...">
+          <input type="search" id="prod-search" class="input" value="${search}" placeholder="Search name, brand...">
           <select id="prod-cat-filter" class="select">
             <option value="All">All categories</option>
             ${categories
@@ -271,7 +268,17 @@ if (session) {
     e.preventDefault();
 
     const fd = new FormData(e.target);
-    const res = saveProduct(Object.fromEntries(fd.entries()));
+    const raw = Object.fromEntries(fd.entries());
+    const variantStocks = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (k.startsWith("variant_stock_")) {
+        variantStocks[k.replace("variant_stock_", "")] = Number(v);
+      }
+    }
+    if (Object.keys(variantStocks).length > 0) {
+      raw.variantStocks = variantStocks;
+    }
+    const res = saveProduct(raw);
     if (!res.ok) {
       const errEl = document.getElementById("product-form-error");
       if (errEl) {

@@ -15,10 +15,15 @@ export const stockKey = (productId, variantId) =>
 
 function normalizeProduct(p) {
   const nowIso = new Date().toISOString();
+  const base = baseProducts.find((b) => b.id === Number(p.id));
+  const needsDefaultImageRefresh =
+    base && (!p.image || String(p.image).includes("headphones.png"));
   return {
     ...p,
     id: Number(p.id),
     sku: p.sku || `TRD-${String(p.id).padStart(4, "0")}`,
+    image: needsDefaultImageRefresh ? base.image : p.image,
+    images: Array.isArray(p.images) && p.images.length ? p.images : base?.images,
     status: p.status === "inactive" ? "inactive" : "active",
     createdAt: p.createdAt || "2026-12-01T00:00:00+08:00",
     updatedAt: p.updatedAt || nowIso,
@@ -119,14 +124,20 @@ export function getAvailableStock(product, variantId = null) {
 export function saveProduct(data) {
   const name = String(data?.name || "").trim();
   const category = String(data?.category || "").trim();
-  const price = Number(data?.price);
-  const originalPrice = data?.originalPrice ? Number(data.originalPrice) : null;
-  const stock = Number(data?.stock);
+  const rawPrice = String(data?.price ?? "").trim();
+  const price = rawPrice === "" ? NaN : Number(rawPrice);
+  const rawOriginal = String(data?.originalPrice ?? "").trim();
+  const originalPrice = rawOriginal === "" ? null : Number(rawOriginal);
+  const rawStock = String(data?.stock ?? "").trim();
+  const stock = rawStock === "" ? NaN : Number(rawStock);
 
   if (!name) return { ok: false, error: "Product name is required." };
   if (!category) return { ok: false, error: "Category is required." };
   if (!Number.isFinite(price) || price <= 0) {
     return { ok: false, error: "Price must be greater than zero." };
+  }
+  if (originalPrice !== null && (!Number.isFinite(originalPrice) || originalPrice < 0)) {
+    return { ok: false, error: "Original price cannot be negative." };
   }
   if (!Number.isFinite(stock) || stock < 0) {
     return { ok: false, error: "Stock cannot be negative." };
@@ -150,38 +161,69 @@ export function saveProduct(data) {
   const image = String(data?.image || existing?.image || defaultImg).trim();
   const nowIso = new Date().toISOString();
 
-  // Keep promotion synced if originalPrice > price, else preserve or clear
-  let promotion = existing?.promotion || null;
-  if (originalPrice && originalPrice > price) {
+  // Sync promotion with edited price & originalPrice.
+  // If originalPrice > price, keep/create active promotion; otherwise clear promotion
+  // so an old promoPrice never overrides the admin's updated selling price.
+  let promotion = null;
+  if (originalPrice !== null && originalPrice > price) {
     promotion = {
       enabled: true,
-      type: promotion?.type || "regular",
+      type: existing?.promotion?.type || "regular",
       promoPrice: price,
-      startsAt: promotion?.startsAt || "2026-12-01T00:00:00+08:00",
-      endsAt: promotion?.endsAt || "2026-12-31T23:59:59+08:00",
+      startsAt: existing?.promotion?.startsAt || "2026-12-01T00:00:00+08:00",
+      endsAt: existing?.promotion?.endsAt || "2026-12-31T23:59:59+08:00",
     };
   }
 
+  // Sync variants if present
+  let variants = existing?.variants ? existing.variants.map((v) => ({ ...v })) : null;
+  let finalStock = Math.floor(stock);
+  const overrides = getStockOverrides();
+
+  if (variants && data?.variantStocks && typeof data.variantStocks === "object") {
+    for (const v of variants) {
+      if (v.id in data.variantStocks) {
+        const vStock = Number(data.variantStocks[v.id]);
+        if (!Number.isFinite(vStock) || vStock < 0) {
+          return { ok: false, error: "Variant stock cannot be negative." };
+        }
+        v.stock = Math.floor(vStock);
+      }
+      overrides[stockKey(id, v.id)] = v.stock;
+    }
+    finalStock = variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+  } else if (variants && variants.length > 0 && existing && finalStock !== existing.stock) {
+    // Keep first variant aligned if parent stock was edited without per-variant breakdown
+    const diff = finalStock - existing.stock;
+    variants[0].stock = Math.max(0, variants[0].stock + diff);
+    finalStock = variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+    for (const v of variants) {
+      overrides[stockKey(id, v.id)] = v.stock;
+    }
+  }
+
+  const baseRecord = { ...(existing || {}) };
+  delete baseRecord.promotion;
+
   const record = {
-    ...(existing || {}),
+    ...baseRecord,
     id,
     sku,
     name,
     brand: String(data?.brand || existing?.brand || "").trim(),
     category,
     description: String(data?.description || "").trim(),
-    price: originalPrice && originalPrice > price ? originalPrice : price,
+    price: originalPrice !== null && originalPrice > price ? originalPrice : price,
     image,
     rating: existing?.rating ?? 4.5,
-    stock: Math.floor(stock),
+    stock: finalStock,
     status: data?.status === "inactive" ? "inactive" : "active",
     createdAt: existing?.createdAt || nowIso,
     updatedAt: nowIso,
+    ...(variants ? { variants } : {}),
     ...(promotion ? { promotion } : {}),
   };
 
-  // Sync stock override for this product
-  const overrides = getStockOverrides();
   overrides[stockKey(id)] = record.stock;
   writeStorage(STOCK_KEY, overrides);
 
@@ -189,7 +231,10 @@ export function saveProduct(data) {
     ? list.map((p) => (p.id === id ? record : p))
     : [...list, record];
 
-  writeStorage(PRODUCTS_KEY, nextList);
+  const saved = writeStorage(PRODUCTS_KEY, nextList);
+  if (!saved) {
+    return { ok: false, error: "Unable to save product to browser storage." };
+  }
 
   // Ensure category exists in trendora_categories
   const cats = ensureCategoriesInitialized();

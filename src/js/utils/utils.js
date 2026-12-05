@@ -27,6 +27,13 @@ const ICONS = {
   watch: `<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1 1M9 7l1-4h4l1 4M9 17l1 4h4l1-4"/>`,
   home: `<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
   gpu: `<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M6 18v2M10 18v2"/>`,
+  dashboard: `<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>`,
+  package: `<path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/>`,
+  tags: `<path d="M7 7h.01M3 11V4a1 1 0 0 1 1-1h7l8 8-7 7z"/><path d="m14 21 7-7-8-8"/>`,
+  warehouse: `<path d="M3 21V9l9-5 9 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h6"/>`,
+  users: `<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 20a5 5 0 0 1 5-4"/>`,
+  store: `<path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>`,
+  logout: `<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>`,
 };
 
 export const icon = (name, size = 24) =>

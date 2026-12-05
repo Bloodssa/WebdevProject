@@ -1,3 +1,5 @@
+import { getProductPricing } from "../../utils/promotions.js";
+
 const ASSET_OPTIONS = [
   { label: "Headphones", file: "headphones.png" },
   { label: "Polo Shirt", file: "Polo.png" },
@@ -26,12 +28,10 @@ export default function AdminProductForm(product = null, categories = []) {
     image: assetUrl("headphones.png"),
   };
 
-  const currentPrice =
-    p.promotion?.enabled && p.promotion.promoPrice ? p.promotion.promoPrice : p.price;
-  const originalPrice =
-    p.promotion?.enabled && p.promotion.promoPrice && p.price > p.promotion.promoPrice
-      ? p.price
-      : "";
+  const pricing = p.id ? getProductPricing(p) : null;
+  const currentPrice = pricing ? pricing.currentPrice : p.price;
+  const originalPrice = pricing && pricing.hasDiscount ? pricing.originalPrice : "";
+  const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
 
   return `
     <form id="admin-product-form" class="admin-panel" novalidate>
@@ -62,10 +62,6 @@ export default function AdminProductForm(product = null, categories = []) {
           </select>
         </label>
         <label class="admin-field">
-          <span>SKU</span>
-          <input type="text" name="sku" value="${p.sku || ""}" placeholder="Auto-generated if blank">
-        </label>
-        <label class="admin-field">
           <span>Selling price (₱) *</span>
           <input type="number" name="price" step="0.01" min="0.01" value="${currentPrice}" required>
         </label>
@@ -75,8 +71,26 @@ export default function AdminProductForm(product = null, categories = []) {
         </label>
         <label class="admin-field">
           <span>Stock quantity *</span>
-          <input type="number" name="stock" min="0" value="${p.stock}" required>
+          <input type="number" name="stock" min="0" value="${p.stock}" required ${hasVariants ? "readonly" : ""}>
         </label>
+        ${
+          hasVariants
+            ? `<div class="admin-field admin-field-full">
+                 <span>Variant stock quantities</span>
+                 <div class="admin-form-grid">
+                   ${p.variants
+                     .map(
+                       (v) => `
+                     <label class="admin-field">
+                       <span>${Object.values(v.attributes || {}).join(" / ")}</span>
+                       <input type="number" name="variant_stock_${v.id}" min="0" value="${v.stock}" required>
+                     </label>`
+                     )
+                     .join("")}
+                 </div>
+               </div>`
+            : ""
+        }
         <label class="admin-field">
           <span>Status</span>
           <select name="status">

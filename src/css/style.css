@@ -488,7 +488,8 @@ hr {
 .card-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  padding: 28px;
+  padding: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--bg);
@@ -497,7 +498,7 @@ hr {
 .card-media img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transition: transform .3s;
 }
 
@@ -1267,7 +1268,7 @@ hr {
   }
 
   .card-media {
-    padding: 18px;
+    padding: 0;
   }
 
   .card-body {

@@ -24,7 +24,6 @@ if (session) {
       const matchesQ =
         !q ||
         item.name.toLowerCase().includes(q) ||
-        item.sku.toLowerCase().includes(q) ||
         item.variantLabel.toLowerCase().includes(q);
       const matchesCat = categoryFilter === "All" || item.category === categoryFilter;
       const matchesStatus = statusFilter === "all" || item.stockStatus.key === statusFilter;
@@ -54,12 +53,12 @@ if (session) {
 
       <section class="admin-panel admin-panel-main" aria-label="Inventory management">
         <div class="admin-panel-head">
-          <h2>Stock Levels (${filtered.length} SKUs)</h2>
+          <h2>Stock Levels (${filtered.length} items)</h2>
           <span class="muted small">Low-stock threshold: ${LOW_STOCK_THRESHOLD} units</span>
         </div>
 
         <div class="admin-toolbar">
-          <input type="search" id="inv-search" class="input" value="${search}" placeholder="Search product, variant, SKU...">
+          <input type="search" id="inv-search" class="input" value="${search}" placeholder="Search product, variant...">
           <select id="inv-cat-filter" class="select">
             <option value="All">All categories</option>
             ${categories

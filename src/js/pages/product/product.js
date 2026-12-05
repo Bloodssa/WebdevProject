@@ -31,7 +31,7 @@ function getRelated(p, limit = 4) {
 function renderProduct(p) {
   document.title = `${p.name} | Trendora`;
 
-  const gallery = [p.image, p.image, p.image, p.image]; // TODO; CHANGE REAL IMAGES
+  const gallery = Array.isArray(p.images) && p.images.length ? p.images : [p.image];
   const colors = [
     { name: "Black", hex: "#111111" },
     { name: "Gray", hex: "#a3a8a5" },
@@ -75,26 +75,38 @@ function renderProduct(p) {
 
   root.innerHTML = `
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="./index.html">Home</a><span>/</span>
-      <a href="./shop.html">Shop</a><span>/</span>
-      <a href="./shop.html?category=${encodeURIComponent(p.category)}">${p.category}</a><span>/</span>
+      <a href="${routes.home()}">Home</a><span>/</span>
+      <a href="${routes.shop()}">Shop</a><span>/</span>
+      <a href="${routes.shop({ category: p.category })}">${p.category}</a><span>/</span>
       <span aria-current="page">${p.name}</span>
     </nav>
 
     <section class="product-detail">
       <div class="gallery">
         <div class="gallery-main">
-          <img id="main-image" src="${p.image}" alt="${p.name}">
+          <img id="main-image" src="${gallery[0]}" alt="${p.name}">
         </div>
-        <div class="gallery-thumbs">
-          ${gallery
-            .map(
-              (src, i) => `
-            <button type="button" class="thumb ${i === 0 ? "active" : ""}" data-src="${src}" aria-label="View image ${i + 1}">
-              <img src="${src}" alt="">
-            </button>`
-            )
-            .join("")}
+        <div class="gallery-thumbs-wrap">
+          ${
+            gallery.length > 4
+              ? `<button type="button" class="thumb-scroll-btn thumb-scroll-prev" id="thumbs-prev" aria-label="Previous thumbnails">‹</button>`
+              : ""
+          }
+          <div class="gallery-thumbs ${gallery.length > 4 ? "is-scrollable" : ""}" id="gallery-thumbs">
+            ${gallery
+              .map(
+                (src, i) => `
+              <button type="button" class="thumb ${i === 0 ? "active" : ""}" data-src="${src}" aria-label="View image ${i + 1}">
+                <img src="${src}" alt="">
+              </button>`
+              )
+              .join("")}
+          </div>
+          ${
+            gallery.length > 4
+              ? `<button type="button" class="thumb-scroll-btn thumb-scroll-next" id="thumbs-next" aria-label="Next thumbnails">›</button>`
+              : ""
+          }
         </div>
       </div>
 
@@ -174,7 +186,7 @@ function renderProduct(p) {
           <h2>You may also like</h2>
           <p>More from ${p.category} and beyond</p>
         </div>
-        <a href="./shop.html?category=${encodeURIComponent(p.category)}" class="see-all">View more ${icon("arrow", 16)}</a>
+        <a href="${routes.shop({ category: p.category })}" class="see-all">View more ${icon("arrow", 16)}</a>
       </div>
       <div class="product-grid">${getRelated(p).map(ProductCard).join("")}</div>
     </section>`;
@@ -185,6 +197,13 @@ function renderProduct(p) {
 function wireEvents(p) {
   // Gallery
   const mainImg = document.getElementById("main-image");
+  const thumbsTrack = document.getElementById("gallery-thumbs");
+  document.getElementById("thumbs-prev")?.addEventListener("click", () => {
+    thumbsTrack?.scrollBy({ left: -240, behavior: "smooth" });
+  });
+  document.getElementById("thumbs-next")?.addEventListener("click", () => {
+    thumbsTrack?.scrollBy({ left: 240, behavior: "smooth" });
+  });
   document.querySelectorAll(".thumb").forEach((thumb) =>
     thumb.addEventListener("click", () => {
       document.querySelector(".thumb.active")?.classList.remove("active");
